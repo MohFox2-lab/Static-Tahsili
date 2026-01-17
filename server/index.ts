@@ -2,8 +2,11 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
+import path from "path";
 
 const app = express();
+
+app.use(express.static(path.resolve(process.cwd(), "public")));
 const httpServer = createServer(app);
 
 declare module "http" {
