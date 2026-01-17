@@ -979,6 +979,11 @@
           if (tab === 'analytics') updateAnalytics();
           if (tab === 'reports') updateReports();
           if (tab === 'remedy') updateRemedy();
+          
+          const sidebar = document.getElementById('sidebar');
+          if (sidebar) {
+            sidebar.classList.remove('open');
+          }
         }
       });
     });
