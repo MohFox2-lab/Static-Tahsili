@@ -28,6 +28,35 @@
     skillsMap: {}
   };
 
+  // Tahsili-Shield v1.0: Loader States
+  const LoaderState = {
+    current: 'idle',
+    states: ['idle', 'loading_catalog', 'loading_seed', 'engine_ready', 'error_fallback'],
+    set(state) {
+      if (this.states.includes(state)) {
+        this.current = state;
+        console.log(`[Tahsili-Loader] ${state}`);
+        BrainBridge.dispatch('LOADER_STATE', { state });
+      }
+    },
+    get() {
+      return this.current;
+    }
+  };
+
+  // Tahsili-Shield v1.0: BrainBridge Mock
+  const BrainBridge = {
+    dispatch(eventName, payload) {
+      console.log(`[BrainBridge] ${eventName}`, payload || {});
+      window.dispatchEvent(new CustomEvent('MUBDEA_BRAIN_EVENT', {
+        detail: { event: eventName, payload: payload || {}, timestamp: Date.now() }
+      }));
+    }
+  };
+
+  window.BrainBridge = BrainBridge;
+  window.LoaderState = LoaderState;
+
   function buildSkillsMap() {
     const map = {};
     if (State.skills && State.skills.subjects) {
@@ -361,6 +390,7 @@
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+    BrainBridge.dispatch('EXPORT_READY', { filename, timestamp });
   }
 
   function triggerMiniTutor(weakSkillsList) {
@@ -374,22 +404,31 @@
     };
     window.postMessage(payload, '*');
     console.log('Mini Tutor Payload:', payload);
+    BrainBridge.dispatch('MINI_PAYLOAD', payload);
   }
 
   async function loadData() {
     try {
-      const [questionsRes, skillsRes] = await Promise.all([
-        fetch('data/seed_questions.json'),
-        fetch('data/skills_catalog_tahsili_unified.json')
-      ]);
-      
-      if (questionsRes.ok) {
-        State.questions = await questionsRes.json();
-      }
+      LoaderState.set('loading_catalog');
+      const skillsRes = await fetch('data/skills_catalog_tahsili_unified.json');
       if (skillsRes.ok) {
         State.skills = await skillsRes.json();
+        BrainBridge.dispatch('CATALOG_LOADED', { count: State.skills.subjects?.length || 0 });
+      } else {
+        LoaderState.set('error_fallback');
+        return;
       }
-      
+
+      LoaderState.set('loading_seed');
+      const questionsRes = await fetch('data/seed_questions.json');
+      if (questionsRes.ok) {
+        State.questions = await questionsRes.json();
+        BrainBridge.dispatch('SEED_LOADED', { count: State.questions.length });
+      } else {
+        LoaderState.set('error_fallback');
+        return;
+      }
+
       loadFromLocalStorage();
       buildSkillsMap();
       rebuildSkillAnalyticsFromResults();
@@ -398,8 +437,16 @@
       renderQuestionBank();
       updateAnalytics();
       updateReports();
+
+      LoaderState.set('engine_ready');
+      BrainBridge.dispatch('BRAIN_READY', { 
+        questionsCount: State.questions.length,
+        skillsCount: Object.keys(State.skillsMap).length
+      });
     } catch (error) {
       console.error('Error loading data:', error);
+      LoaderState.set('error_fallback');
+      BrainBridge.dispatch('ERROR', { message: error.message });
     }
   }
 
@@ -984,6 +1031,12 @@
     });
 
     saveToLocalStorage();
+    BrainBridge.dispatch('RESULT_SUBMITTED', { 
+      testId: testResult.id, 
+      score: testResult.score,
+      correct: testResult.correct,
+      total: testResult.totalQuestions
+    });
 
     State.testSession = null;
 
@@ -1167,6 +1220,12 @@
     renderDomainAnalytics();
     renderBloomAnalytics();
     renderSecondaryTagAnalytics();
+
+    BrainBridge.dispatch('ANALYTICS_READY', {
+      totalTests,
+      avgScore,
+      subjects: Object.keys(subjectPerformance)
+    });
   }
 
   function renderDomainAnalytics() {
@@ -1405,6 +1464,11 @@
         </div>
       `;
     }).join('');
+
+    BrainBridge.dispatch('REMEDY_PLAN_READY', { 
+      weakSkillsCount: weakSkills.length,
+      skillIds: weakSkills.map(s => s.skill_id)
+    });
   }
 
   function showModal(title, body, buttons) {
@@ -2198,7 +2262,7 @@
     localStorage.setItem('MUBDEA_TAHSILI_CUSTOM_QUESTIONS', JSON.stringify(customQuestions));
 
     State.questions = State.questions.concat(parsedOwnerQuestions);
-    updateQuestionBank();
+    renderQuestionBank();
 
     alert(`تمت إضافة ${parsedOwnerQuestions.length} سؤال إلى البنك`);
     closeOwnerImportModal();
@@ -2278,7 +2342,7 @@
     setTimeout(() => {
       loadCustomQuestions();
       checkOwnerMode();
-      updateQuestionBank();
+      renderQuestionBank();
     }, 500);
   });
 })();
