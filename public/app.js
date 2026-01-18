@@ -1001,7 +1001,10 @@
           if (tab === 'builder') showBuilderModes();
           if (tab === 'analytics') updateAnalytics();
           if (tab === 'reports') updateReports();
-          if (tab === 'remedy') updateRemedy();
+          if (tab === 'remedy') {
+            updateRemedy();
+            initRemedySubTabs();
+          }
           
           const sidebar = document.getElementById('sidebar');
           if (sidebar) {
@@ -1185,6 +1188,232 @@
   function hideEndTestModal() {
     const overlay = document.getElementById('end-test-modal-overlay');
     if (overlay) overlay.classList.add('hidden');
+  }
+
+  function initRemedySubTabs() {
+    const subTabBtns = document.querySelectorAll('.sub-tab-btn');
+    subTabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const subtab = btn.dataset.subtab;
+        if (!subtab) return;
+
+        subTabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        document.querySelectorAll('.sub-tab-content').forEach(content => {
+          content.classList.remove('active');
+        });
+
+        const targetContent = document.getElementById('subtab-' + subtab);
+        if (targetContent) {
+          targetContent.classList.add('active');
+        }
+
+        if (subtab === 'weak-skills') updateRemedy();
+        if (subtab === 'progress-tracking') updateProgressTracking();
+        if (subtab === 'weekly-plan') updateWeeklyPlan();
+        if (subtab === 'suggested-activities') updateSuggestedActivities();
+        if (subtab === 'adaptive-decisions') updateAdaptiveDecisions();
+      });
+    });
+  }
+
+  function updateProgressTracking() {
+    const container = document.getElementById('progress-tracking-content');
+    if (!container) return;
+
+    const results = State.testResults || [];
+    if (results.length < 2) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M23 6l-9.5 9.5-5-5L1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          <h4>لا توجد بيانات كافية</h4>
+          <p>أكمل اختبارين على الأقل لتتبع تقدمك</p>
+        </div>
+      `;
+      return;
+    }
+
+    const progressData = results.slice(-5).map((r, i) => ({
+      index: i + 1,
+      score: r.score,
+      date: r.date
+    }));
+
+    container.innerHTML = `
+      <div class="progress-chart">
+        ${progressData.map((d, i) => `
+          <div class="progress-item">
+            <div class="progress-bar-vertical" style="height: ${d.score}%;">
+              <span class="progress-value">${d.score}%</span>
+            </div>
+            <span class="progress-label">اختبار ${d.index}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div class="progress-summary" style="margin-top: 1.5rem; padding: 1rem; background: var(--gray-50); border-radius: 8px;">
+        <p><strong>متوسط الأداء:</strong> ${Math.round(progressData.reduce((a, b) => a + b.score, 0) / progressData.length)}%</p>
+        <p><strong>أعلى درجة:</strong> ${Math.max(...progressData.map(d => d.score))}%</p>
+        <p><strong>عدد الاختبارات:</strong> ${results.length}</p>
+      </div>
+    `;
+  }
+
+  function updateWeeklyPlan() {
+    const container = document.getElementById('weekly-plan-content');
+    if (!container) return;
+
+    const { subjectPerformance } = State.analytics;
+    const weakSubjects = Object.entries(subjectPerformance)
+      .filter(([_, data]) => data.total > 0 && (data.correct / data.total) * 100 < 70)
+      .sort((a, b) => (a[1].correct / a[1].total) - (b[1].correct / b[1].total));
+
+    if (weakSubjects.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <h4>لا توجد خطة مطلوبة</h4>
+          <p>أداؤك ممتاز في جميع المواد</p>
+        </div>
+      `;
+      return;
+    }
+
+    const days = ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+    
+    container.innerHTML = `
+      <div class="weekly-schedule">
+        ${days.map((day, i) => {
+          const subject = weakSubjects[i % weakSubjects.length];
+          return `
+            <div class="schedule-day" style="padding: 1rem; border-bottom: 1px solid var(--gray-200);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <strong>${day}</strong>
+                <span class="badge" style="background: var(--primary); color: white; padding: 0.25rem 0.75rem; border-radius: 4px;">${subject[0]}</span>
+              </div>
+              <p style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--gray-600);">
+                مراجعة وتدريب - 30 دقيقة
+              </p>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function updateSuggestedActivities() {
+    const container = document.getElementById('suggested-activities-content');
+    if (!container) return;
+
+    const { subjectPerformance } = State.analytics;
+    const weakSubjects = Object.entries(subjectPerformance)
+      .filter(([_, data]) => data.total > 0 && (data.correct / data.total) * 100 < 70);
+
+    if (weakSubjects.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <h4>أداء ممتاز!</h4>
+          <p>استمر في التدريب للحفاظ على مستواك</p>
+        </div>
+      `;
+      return;
+    }
+
+    const activities = [
+      { type: 'فيديو', icon: '📺', desc: 'شاهد فيديو شرح المفاهيم الأساسية' },
+      { type: 'ورقة عمل', icon: '📝', desc: 'حل ورقة عمل تطبيقية' },
+      { type: 'اختبار قصير', icon: '✓', desc: 'اختبار قصير 10 أسئلة' },
+      { type: 'مراجعة', icon: '📖', desc: 'مراجعة الملخصات والقوانين' }
+    ];
+
+    container.innerHTML = weakSubjects.map(([subject, data]) => `
+      <div class="card" style="margin-bottom: 1rem;">
+        <div class="card-header" style="background: linear-gradient(135deg, var(--primary) 0%, var(--info) 100%); color: white;">
+          <h4>${subject}</h4>
+          <span style="font-size: 0.9rem;">الأداء: ${Math.round((data.correct / data.total) * 100)}%</span>
+        </div>
+        <div class="card-body">
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem;">
+            ${activities.map(act => `
+              <div style="padding: 0.75rem; background: var(--gray-50); border-radius: 8px; cursor: pointer;" class="hover-card">
+                <div style="font-size: 1.5rem; margin-bottom: 0.25rem;">${act.icon}</div>
+                <strong style="font-size: 0.85rem;">${act.type}</strong>
+                <p style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.25rem;">${act.desc}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function updateAdaptiveDecisions() {
+    const container = document.getElementById('adaptive-decisions-content');
+    if (!container) return;
+
+    const results = State.testResults || [];
+    const { subjectPerformance } = State.analytics;
+
+    if (results.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <h4>لا توجد بيانات</h4>
+          <p>أكمل اختبارات لتلقي توصيات مخصصة</p>
+        </div>
+      `;
+      return;
+    }
+
+    const avgScore = results.reduce((a, r) => a + r.score, 0) / results.length;
+    let recommendation = '';
+    let priorityLevel = '';
+    let priorityColor = '';
+
+    if (avgScore >= 80) {
+      recommendation = 'أداؤك ممتاز! ركز على الأسئلة الصعبة والتحليلية لرفع مستواك أكثر.';
+      priorityLevel = 'منخفضة';
+      priorityColor = 'var(--success)';
+    } else if (avgScore >= 60) {
+      recommendation = 'أداء جيد. ننصح بزيادة التدريب على المواد الضعيفة وحل أسئلة متنوعة.';
+      priorityLevel = 'متوسطة';
+      priorityColor = 'var(--warning)';
+    } else {
+      recommendation = 'يحتاج تحسين. ننصح بمراجعة الأساسيات والتركيز على الفهم قبل التطبيق.';
+      priorityLevel = 'عالية';
+      priorityColor = 'var(--danger)';
+    }
+
+    container.innerHTML = `
+      <div class="decision-card" style="background: white; padding: 1.5rem; border-radius: 12px; border-right: 4px solid ${priorityColor};">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h4>التوصية الرئيسية</h4>
+          <span style="background: ${priorityColor}; color: white; padding: 0.25rem 0.75rem; border-radius: 4px; font-size: 0.85rem;">
+            أولوية ${priorityLevel}
+          </span>
+        </div>
+        <p style="color: var(--gray-700); line-height: 1.6;">${recommendation}</p>
+        
+        <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--gray-200);">
+          <h5 style="margin-bottom: 0.75rem;">إحصائيات سريعة</h5>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; text-align: center;">
+            <div>
+              <div style="font-size: 1.5rem; font-weight: bold; color: var(--primary);">${Math.round(avgScore)}%</div>
+              <div style="font-size: 0.8rem; color: var(--gray-500);">متوسط الأداء</div>
+            </div>
+            <div>
+              <div style="font-size: 1.5rem; font-weight: bold; color: var(--info);">${results.length}</div>
+              <div style="font-size: 0.8rem; color: var(--gray-500);">اختبارات مكتملة</div>
+            </div>
+            <div>
+              <div style="font-size: 1.5rem; font-weight: bold; color: var(--success);">${Object.values(subjectPerformance).filter(d => d.total > 0 && (d.correct / d.total) >= 0.7).length}</div>
+              <div style="font-size: 0.8rem; color: var(--gray-500);">مواد متقنة</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   window.TahsiliApp = {
