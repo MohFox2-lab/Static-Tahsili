@@ -464,10 +464,6 @@
     renderQuestionNav();
 
     document.getElementById('cbt-prev').disabled = currentIndex === 0;
-    
-    const isLastQuestion = currentIndex === questions.length - 1;
-    document.getElementById('cbt-next').classList.toggle('hidden', isLastQuestion);
-    document.getElementById('cbt-submit').classList.toggle('hidden', !isLastQuestion);
   }
 
   function renderQuestionNav() {
