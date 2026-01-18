@@ -451,19 +451,26 @@
     });
 
     const flagBtn = document.getElementById('cbt-flag');
-    if (flagged.has(question.id)) {
-      flagBtn.classList.add('btn-warning');
-      flagBtn.style.background = 'var(--warning)';
-      flagBtn.style.color = 'var(--white)';
-    } else {
-      flagBtn.classList.remove('btn-warning');
-      flagBtn.style.background = '';
-      flagBtn.style.color = '';
+    if (flagBtn) {
+      if (flagged.has(question.id)) {
+        flagBtn.classList.add('btn-warning');
+        flagBtn.style.background = 'var(--warning)';
+        flagBtn.style.color = 'var(--white)';
+      } else {
+        flagBtn.classList.remove('btn-warning');
+        flagBtn.style.background = '';
+        flagBtn.style.color = '';
+      }
     }
 
     renderQuestionNav();
 
-    document.getElementById('cbt-prev').disabled = currentIndex === 0;
+    const prevBtn = document.getElementById('cbt-prev');
+    if (prevBtn) prevBtn.disabled = currentIndex === 0;
+    
+    const isSimulation = State.testSession.mode === 'simulation';
+    const endText = document.getElementById('cbt-end-text');
+    if (endText) endText.textContent = isSimulation ? 'إنهاء الاختبار' : 'إنهاء التدريب';
   }
 
   function renderQuestionNav() {
