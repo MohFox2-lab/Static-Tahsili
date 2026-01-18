@@ -20,7 +20,9 @@
       totalTime: 0,
       subjectPerformance: {},
       skillPerformance: {},
-      weakSkills: []
+      weakSkills: [],
+      domainPerformance: {},
+      secondaryTagPerformance: {}
     },
     skillsMap: {}
   };
@@ -41,7 +43,8 @@
                   domain_id: domain.domain_id,
                   domain_name: domain.domain_name,
                   grades: skill.grades || [],
-                  bloom_default: skill.bloom_default || []
+                  bloom_default: skill.bloom_default || [],
+                  secondary_tags: skill.secondary_skill_tags || skill.bloom_default || []
                 };
               });
             }
@@ -54,8 +57,14 @@
     return map;
   }
 
+  function computeAggregate(correct, total) {
+    return total > 0 ? Math.round((correct / total) * 100) : 0;
+  }
+
   function buildSkillAnalytics(answers, questions) {
     const skillPerformance = {};
+    const domainPerformance = {};
+    const secondaryTagPerformance = {};
     const now = Date.now();
 
     answers.forEach((answer, idx) => {
@@ -68,15 +77,17 @@
       const bloom = question.bloom_level || 'غير محدد';
       const difficulty = question.difficulty || 'متوسط';
       const isCorrect = answer.isCorrect;
+      const catalogInfo = State.skillsMap[skillId] || {};
 
       if (!skillPerformance[skillId]) {
-        const catalogInfo = State.skillsMap[skillId] || {};
         skillPerformance[skillId] = {
           skill_id: skillId,
           skill_name: catalogInfo.skill_name || skillName,
           subject: catalogInfo.subject_name || subject,
+          domain_id: catalogInfo.domain_id || '',
           domain_name: catalogInfo.domain_name || '',
           grades: catalogInfo.grades || [],
+          secondary_tags: catalogInfo.secondary_tags || [],
           correct: 0,
           total: 0,
           mastery: 0,
@@ -90,13 +101,64 @@
       sp.total++;
       if (isCorrect) sp.correct++;
       sp.last_seen = now;
-      sp.mastery = Math.round((sp.correct / sp.total) * 100);
+      sp.mastery = computeAggregate(sp.correct, sp.total);
 
       sp.blooms[bloom] = (sp.blooms[bloom] || 0) + 1;
 
       if (difficulty === 'سهل') sp.difficulties.easy++;
       else if (difficulty === 'صعب') sp.difficulties.hard++;
       else sp.difficulties.medium++;
+
+      const domainName = catalogInfo.domain_name || question.skill_path?.split(' > ')[1] || 'غير محدد';
+      if (domainName && domainName !== 'غير محدد') {
+        if (!domainPerformance[domainName]) {
+          domainPerformance[domainName] = {
+            domain_name: domainName,
+            domain_id: catalogInfo.domain_id || '',
+            subject: catalogInfo.subject_name || subject,
+            correct: 0,
+            total: 0,
+            mastery: 0,
+            skills: {}
+          };
+        }
+        domainPerformance[domainName].total++;
+        if (isCorrect) domainPerformance[domainName].correct++;
+        domainPerformance[domainName].mastery = computeAggregate(
+          domainPerformance[domainName].correct,
+          domainPerformance[domainName].total
+        );
+        domainPerformance[domainName].skills[skillId] = sp.mastery;
+      }
+
+      const tags = catalogInfo.secondary_tags || [];
+      tags.forEach(tag => {
+        if (!tag) return;
+        if (!secondaryTagPerformance[tag]) {
+          secondaryTagPerformance[tag] = {
+            tag: tag,
+            correct: 0,
+            total: 0,
+            mastery: 0,
+            top_skills: []
+          };
+        }
+        secondaryTagPerformance[tag].total++;
+        if (isCorrect) secondaryTagPerformance[tag].correct++;
+        secondaryTagPerformance[tag].mastery = computeAggregate(
+          secondaryTagPerformance[tag].correct,
+          secondaryTagPerformance[tag].total
+        );
+      });
+    });
+
+    Object.values(secondaryTagPerformance).forEach(tagData => {
+      const relatedSkills = Object.values(skillPerformance)
+        .filter(s => s.secondary_tags && s.secondary_tags.includes(tagData.tag))
+        .sort((a, b) => a.mastery - b.mastery)
+        .slice(0, 3)
+        .map(s => ({ skill_id: s.skill_id, skill_name: s.skill_name, mastery: s.mastery }));
+      tagData.top_skills = relatedSkills;
     });
 
     const weakSkills = Object.values(skillPerformance)
@@ -109,7 +171,7 @@
       })
       .slice(0, 10);
 
-    return { skillPerformance, weakSkills };
+    return { skillPerformance, weakSkills, domainPerformance, secondaryTagPerformance };
   }
 
   function rebuildSkillAnalyticsFromResults() {
@@ -125,9 +187,99 @@
       }
     });
 
-    const { skillPerformance, weakSkills } = buildSkillAnalytics(allAnswers, allQuestions);
+    const { skillPerformance, weakSkills, domainPerformance, secondaryTagPerformance } = 
+      buildSkillAnalytics(allAnswers, allQuestions);
     State.analytics.skillPerformance = skillPerformance;
     State.analytics.weakSkills = weakSkills;
+    State.analytics.domainPerformance = domainPerformance;
+    State.analytics.secondaryTagPerformance = secondaryTagPerformance;
+  }
+
+  function generateStudentReport() {
+    const { skillPerformance, weakSkills, domainPerformance, secondaryTagPerformance, subjectPerformance } = State.analytics;
+    const results = State.testResults || [];
+
+    const weakSecondaryTags = Object.values(secondaryTagPerformance)
+      .filter(t => t.mastery < 70)
+      .sort((a, b) => a.mastery - b.mastery);
+
+    const subjectDomainSkillTree = {};
+    Object.values(skillPerformance).forEach(skill => {
+      const subj = skill.subject || 'غير محدد';
+      const domain = skill.domain_name || 'غير محدد';
+      if (!subjectDomainSkillTree[subj]) subjectDomainSkillTree[subj] = {};
+      if (!subjectDomainSkillTree[subj][domain]) subjectDomainSkillTree[subj][domain] = [];
+      subjectDomainSkillTree[subj][domain].push({
+        skill_id: skill.skill_id,
+        skill_name: skill.skill_name,
+        mastery: skill.mastery,
+        total: skill.total
+      });
+    });
+
+    return {
+      report_type: 'student_report',
+      generated_at: new Date().toISOString(),
+      summary: {
+        total_tests: results.length,
+        total_questions_answered: State.analytics.totalQuestions,
+        total_correct: State.analytics.totalCorrect,
+        average_score: results.length > 0 
+          ? Math.round(results.reduce((a, r) => a + r.score, 0) / results.length) 
+          : 0
+      },
+      weak_skills: weakSkills.map(s => ({
+        skill_id: s.skill_id,
+        skill_name: s.skill_name,
+        subject: s.subject,
+        domain: s.domain_name,
+        mastery: s.mastery,
+        attempts: s.total
+      })),
+      weak_secondary_tags: weakSecondaryTags.map(t => ({
+        tag: t.tag,
+        mastery: t.mastery,
+        attempts: t.total,
+        related_skills: t.top_skills
+      })),
+      subject_domain_skill_tree: subjectDomainSkillTree,
+      domain_performance: Object.values(domainPerformance).map(d => ({
+        domain_name: d.domain_name,
+        subject: d.subject,
+        mastery: d.mastery,
+        total: d.total
+      }))
+    };
+  }
+
+  function generateClassReportPlaceholder() {
+    return {
+      report_type: 'class_report',
+      generated_at: new Date().toISOString(),
+      note: 'هذا قالب تقرير الفصل - يتطلب بيانات متعددة الطلاب',
+      structure: {
+        class_summary: { total_students: 0, average_score: 0 },
+        weak_skills_class: [],
+        weak_secondary_tags_class: [],
+        students: []
+      }
+    };
+  }
+
+  function exportReportAsJSON() {
+    const report = generateStudentReport();
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    const filename = `mubdea_tahsili_report_${timestamp}.json`;
+    
+    const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   }
 
   function triggerMiniTutor(weakSkillsList) {
@@ -930,6 +1082,92 @@
         </div>
       `;
     }).join('');
+
+    renderDomainAnalytics();
+    renderSecondaryTagAnalytics();
+  }
+
+  function renderDomainAnalytics() {
+    const container = document.getElementById('domain-analytics');
+    if (!container) return;
+
+    const { domainPerformance } = State.analytics;
+    const domains = Object.values(domainPerformance)
+      .sort((a, b) => a.mastery - b.mastery);
+
+    if (domains.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state" style="padding: 2rem;">
+          <p style="color: var(--gray-500);">أكمل اختبارات لعرض تحليل الدومين</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="table-container">
+        <table style="width: 100%;">
+          <thead>
+            <tr>
+              <th>الدومين</th>
+              <th>المادة</th>
+              <th>الإتقان</th>
+              <th>المحاولات</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${domains.map(d => {
+              const masteryClass = d.mastery >= 70 ? 'badge-green' : (d.mastery >= 40 ? 'badge-orange' : 'badge-red');
+              return `
+                <tr>
+                  <td>${d.domain_name}</td>
+                  <td>${d.subject}</td>
+                  <td><span class="badge ${masteryClass}">${d.mastery}%</span></td>
+                  <td>${d.total}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderSecondaryTagAnalytics() {
+    const container = document.getElementById('secondary-tag-analytics');
+    if (!container) return;
+
+    const { secondaryTagPerformance } = State.analytics;
+    const tags = Object.values(secondaryTagPerformance)
+      .sort((a, b) => a.mastery - b.mastery);
+
+    if (tags.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state" style="padding: 2rem;">
+          <p style="color: var(--gray-500);">أكمل اختبارات لعرض تحليل المهارات الثانوية</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = `
+      <div style="display: grid; gap: 0.75rem;">
+        ${tags.slice(0, 8).map(t => {
+          const masteryClass = t.mastery >= 70 ? 'badge-green' : (t.mastery >= 40 ? 'badge-orange' : 'badge-red');
+          return `
+            <div style="padding: 1rem; background: var(--gray-50); border-radius: 8px; border-right: 3px solid ${t.mastery >= 70 ? 'var(--success)' : t.mastery >= 40 ? 'var(--warning)' : 'var(--danger)'};">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                <strong>${t.tag}</strong>
+                <span class="badge ${masteryClass}">${t.mastery}%</span>
+              </div>
+              <div style="font-size: 0.85rem; color: var(--gray-500); margin-top: 0.5rem;">
+                ${t.total} محاولة${t.top_skills.length > 0 ? ` | أضعف المهارات: ${t.top_skills.map(s => s.skill_name).slice(0, 2).join('، ')}` : ''}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
   }
 
   function updateReports() {
@@ -1672,7 +1910,10 @@
           triggerMiniTutor([weakSkill]);
         }
       }
-    }
+    },
+    exportReportAsJSON: exportReportAsJSON,
+    generateStudentReport: generateStudentReport,
+    generateClassReportPlaceholder: generateClassReportPlaceholder
   };
 
   document.addEventListener('DOMContentLoaded', () => {

@@ -1,0 +1,66 @@
+Checkpoint Next: Secondary Skills Coverage + Enhanced Reports (NO UI/Engine changes)
+
+Current Status:
+
+* Remedy is now Skill-based and working (v1.2.0).
+* Keep index.html + app.css unchanged.
+* Keep main Engine unchanged.
+
+Goal:
+
+1. Secondary Skills Coverage:
+
+* Read secondary_skill_tags from skills_catalog_tahsili_unified.json per skill_id.
+* Aggregate performance by secondary tag across all answered questions.
+* Expose in analytics as:
+  State.analytics.secondaryTagPerformance = {
+  [tag]: { tag, correct, total, mastery, top_skills:[{skill_id, mastery}] }
+  }
+
+2. Enhanced Reports:
+
+* Add (logic only) two new report datasets (UI can reuse existing cards/tables):
+  A) Report by Subject -> Domain -> Skill (tree summary)
+  B) Report by Secondary Tags (sorted by lowest mastery)
+
+Implementation Details (app.js):
+
+* Extend buildSkillsMap() to include secondary_tags per skill_id.
+* Extend buildSkillAnalytics() to compute:
+
+  * domainPerformance (aggregate by domain_name)
+  * secondaryTagPerformance (aggregate by tag)
+* Add helper:
+  computeAggregate(correct,total) -> mastery%
+* Sorting:
+  lowest mastery first, then total desc.
+
+Where to surface:
+
+* Analytics tab: add two sections (reuse existing render pattern):
+
+  * "تحليل حسب الدومين"
+  * "تحليل حسب المهارات الثانوية"
+* Reports tab: provide export payloads (JSON) for:
+
+  * student_report (includes weak skills + secondary tag weak areas)
+  * class_report placeholder (structure only)
+
+Export requirement:
+
+* Add button or existing export trigger to download JSON:
+  mubdea_tahsili_report_<timestamp>.json
+  (If UI cannot add new button, attach to existing export mechanism)
+
+Hard Rules:
+
+* Do NOT change UI theme/colors/layout.
+* Do NOT change exam engine flow.
+* Only extend analytics + reports data and render using same components.
+* If a skill has no secondary tags, ignore it in secondary aggregation.
+
+After finishing reply with:
+
+* Fields added to State.analytics
+* Example of secondaryTagPerformance output
+* Confirmation no UI/CSS changes
