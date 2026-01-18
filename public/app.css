@@ -901,6 +901,28 @@ body {
   color: var(--gray-500);
 }
 
+.skill-meta {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.skill-grade {
+  font-size: 0.7rem;
+  background: var(--gray-200);
+  color: var(--gray-600);
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+}
+
+.skill-bloom {
+  font-size: 0.7rem;
+  background: #dbeafe;
+  color: #1d4ed8;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+}
+
 .review-contract {
   background: var(--white);
   border-radius: 16px;

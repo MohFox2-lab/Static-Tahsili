@@ -1,224 +1,367 @@
 {
-  "catalog_name": "Mubdea Tahsili Skills Catalog",
-  "catalog_version": "2026-01-09",
-  "language": "ar",
-  "notes": [
-    "هذا الكتالوج يجمع جميع المهارات للتحصيلي العلمي",
-    "كل عنصر يحتوي skill_id و skill_path لتسهيل الربط مع بنك الأسئلة"
-  ],
+  "schema": "mubdea.skills.tree.v1",
+  "track": "التحصيلي",
+  "version": "2026-01-09",
+  "rules": {
+    "per_skill_question_slots": { "easy": 2, "medium": 2, "hard": 2 },
+    "question_ids_are_placeholders": true
+  },
   "subjects": [
     {
-      "subject": "رياضيات",
+      "subject_id": "MATH",
+      "subject_name": "الرياضيات",
       "domains": [
         {
-          "domain": "الجبر والدوال",
+          "domain_id": "MATH-ALG-FUN",
+          "domain_name": "الجبر والدوال",
           "skills": [
-            {
-              "skill_id": "MATH-001",
-              "skill_name": "الضرب كعملية تكرار",
-              "skill_path": "رياضيات > العمليات الحسابية > الضرب",
-              "subject": "رياضيات",
-              "domain": "الجبر والدوال",
-              "suggested_grades": ["أول ثانوي", "ثاني ثانوي", "ثالث ثانوي"],
-              "tags": ["تحصيلي", "حسابات أساسية"]
-            },
-            {
-              "skill_id": "MATH-002",
-              "skill_name": "تحليل التغير النسبي",
-              "skill_path": "رياضيات > النسب المئوية > التغير النسبي",
-              "subject": "رياضيات",
-              "domain": "الجبر والدوال",
-              "suggested_grades": ["ثاني ثانوي", "ثالث ثانوي"],
-              "tags": ["تحصيلي", "أخطاء_شائعة", "مهارة_حرجة"]
-            },
-            {
-              "skill_id": "MATH-003",
-              "skill_name": "التعويض في عبارة جبرية",
-              "skill_path": "رياضيات > الجبر > التعويض",
-              "subject": "رياضيات",
-              "domain": "الجبر والدوال",
-              "suggested_grades": ["أول ثانوي", "ثاني ثانوي"],
-              "tags": ["تحصيلي"]
-            },
-            {
-              "skill_id": "MATH-004",
-              "skill_name": "تطبيق نظرية فيثاغورس",
-              "skill_path": "رياضيات > الهندسة > فيثاغورس",
-              "subject": "رياضيات",
-              "domain": "الهندسة",
-              "suggested_grades": ["ثاني ثانوي", "ثالث ثانوي"],
-              "tags": ["تحصيلي", "هندسة"]
-            },
-            {
-              "skill_id": "MATH-005",
-              "skill_name": "حساب المتوسط الحسابي",
-              "skill_path": "رياضيات > الإحصاء > المتوسطات",
-              "subject": "رياضيات",
-              "domain": "الإحصاء والاحتمالات",
-              "suggested_grades": ["أول ثانوي", "ثاني ثانوي", "ثالث ثانوي"],
-              "tags": ["تحصيلي", "إحصاء"]
-            }
+            { "skill_id": "MATH-ALG-SET-01", "skill_name": "المجموعات والعمليات عليها", "grades": ["أول ثانوي"], "bloom_default": ["فهم","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-ALG-LOGIC-01", "skill_name": "المنطق الرياضي (العبارات الشرطية والكمّيات)", "grades": ["أول ثانوي"], "bloom_default": ["فهم","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-ALG-LOGIC-02", "skill_name": "جداول الصواب والخطأ وتكافؤ العبارات", "grades": ["أول ثانوي"], "bloom_default": ["فهم","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-ALG-EQ-01", "skill_name": "حل المعادلات الخطية ومعادلات القيمة المطلقة", "grades": ["أول","ثاني ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-ALG-EQ-02", "skill_name": "حل المعادلات التربيعية (تحليل/قانون/إكمال مربع)", "grades": ["ثاني ثانوي"], "bloom_default": ["تطبيق","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-ALG-INEQ-01", "skill_name": "حل المتباينات وتمثيلها على خط الأعداد", "grades": ["أول","ثاني ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-ALG-SYS-01", "skill_name": "حل أنظمة المعادلات (بالتعويض/الحذف/تمثيل)", "grades": ["ثاني ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-FUN-01", "skill_name": "مفهوم الدالة وتمثيلها (جدول/رسم/قاعدة)", "grades": ["أول ثانوي"], "bloom_default": ["فهم","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-FUN-02", "skill_name": "مجال الدالة ومداها", "grades": ["أول ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-FUN-03", "skill_name": "الدوال العكسية وإيجاد معكوس الدالة", "grades": ["ثاني ثانوي"], "bloom_default": ["تطبيق","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-FUN-EXP-01", "skill_name": "الدوال الأسية واللوغاريتمية (مفهوم وتحويلات)", "grades": ["ثاني","ثالث ثانوي"], "bloom_default": ["فهم","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-FUN-EXP-02", "skill_name": "حل المعادلات الأسية واللوغاريتمية", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
           ]
         },
         {
-          "domain": "الهندسة",
+          "domain_id": "MATH-MAT",
+          "domain_name": "المصفوفات والمحددات",
           "skills": [
-            {
-              "skill_id": "MATH-006",
-              "skill_name": "حساب مساحة الأشكال الهندسية",
-              "skill_path": "رياضيات > الهندسة > المساحات",
-              "subject": "رياضيات",
-              "domain": "الهندسة",
-              "suggested_grades": ["أول ثانوي", "ثاني ثانوي"],
-              "tags": ["تحصيلي"]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "subject": "فيزياء",
-      "domains": [
-        {
-          "domain": "الميكانيكا",
-          "skills": [
-            {
-              "skill_id": "PHY-001",
-              "skill_name": "العلاقة بين السرعة والتسارع",
-              "skill_path": "فيزياء > الحركة > التسارع",
-              "subject": "فيزياء",
-              "domain": "الميكانيكا",
-              "suggested_grades": ["أول ثانوي", "ثاني ثانوي"],
-              "tags": ["تحصيلي", "حركة"]
-            },
-            {
-              "skill_id": "PHY-002",
-              "skill_name": "تطبيق قانون نيوتن الثاني",
-              "skill_path": "فيزياء > القوى > نيوتن",
-              "subject": "فيزياء",
-              "domain": "الميكانيكا",
-              "suggested_grades": ["ثاني ثانوي", "ثالث ثانوي"],
-              "tags": ["تحصيلي", "قوانين نيوتن"]
-            },
-            {
-              "skill_id": "PHY-003",
-              "skill_name": "حساب التسارع من تغيّر السرعة والزمن",
-              "skill_path": "فيزياء > الحركة > حساب التسارع",
-              "subject": "فيزياء",
-              "domain": "الميكانيكا",
-              "suggested_grades": ["ثاني ثانوي", "ثالث ثانوي"],
-              "tags": ["تحصيلي"]
-            }
+            { "skill_id": "MATH-MAT-01", "skill_name": "مفهوم المصفوفة وأنواعها وأبعادها", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-MAT-02", "skill_name": "جمع وطرح وضرب المصفوفات", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-MAT-03", "skill_name": "محددات المصفوفات (٢×٢ و٣×٣) واستخداماتها", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-MAT-04", "skill_name": "المصفوفة المعكوسة (النظير الضربي) وشروط وجودها", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
           ]
         },
         {
-          "domain": "الكهرباء",
+          "domain_id": "MATH-TRIG",
+          "domain_name": "حساب المثلثات",
           "skills": [
-            {
-              "skill_id": "PHY-004",
-              "skill_name": "تمييز وحدات القياس الكهربائية",
-              "skill_path": "فيزياء > الكهرباء > الوحدات",
-              "subject": "فيزياء",
-              "domain": "الكهرباء",
-              "suggested_grades": ["ثاني ثانوي", "ثالث ثانوي"],
-              "tags": ["تحصيلي", "كهرباء"]
-            }
+            { "skill_id": "MATH-TRIG-01", "skill_name": "النسب المثلثية الأساسية في المثلث القائم", "grades": ["ثاني ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-TRIG-02", "skill_name": "قياس الزوايا (درجات/راديان) والتحويل بينهما", "grades": ["ثاني ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-TRIG-03", "skill_name": "دائرة الوحدة وقيم الدوال المثلثية للزوايا الشهيرة", "grades": ["ثاني ثانوي"], "bloom_default": ["فهم","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-TRIG-04", "skill_name": "المتطابقات المثلثية الأساسية وتبسيط العبارات", "grades": ["ثالث ثانوي"], "bloom_default": ["تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-TRIG-05", "skill_name": "قانون الجيب وقانون جيب التمام وتطبيقاتهما", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "MATH-AN-GEO",
+          "domain_name": "الهندسة التحليلية والمتجهات والقطوع المخروطية",
+          "skills": [
+            { "skill_id": "MATH-VEC-01", "skill_name": "المتجهات في المستوى (تمثيل/عمليات/مقدار)", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-VEC-02", "skill_name": "المتجهات في الفراغ (ثلاثي الأبعاد)", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-CONIC-PAR-01", "skill_name": "القطع المكافئ: المعادلة والخصائص (بؤرة/دليل)", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-CONIC-ELL-01", "skill_name": "القطع الناقص: المعادلة والخصائص (المركز/البؤرتان)", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-CONIC-HYP-01", "skill_name": "القطع الزائد: المعادلة والخصائص (المركز/المقارب)", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "MATH-CALC",
+          "domain_name": "التفاضل والتكامل",
+          "skills": [
+            { "skill_id": "MATH-LIM-01", "skill_name": "النهايات (مفهوم/حساب/خصائص)", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-DER-01", "skill_name": "مفهوم المشتقة وميل المماس", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-DER-02", "skill_name": "قواعد الاشتقاق الأساسية", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-DER-03", "skill_name": "تطبيقات التفاضل (تزايد/تناقص/قيم عظمى وصغرى)", "grades": ["ثالث ثانوي"], "bloom_default": ["تحليل","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-INT-01", "skill_name": "مفهوم التكامل غير المحدد وقواعده", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-INT-02", "skill_name": "التكامل المحدد والمساحة تحت المنحنى", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "MATH-PROB-STAT",
+          "domain_name": "الاحتمالات والإحصاء",
+          "skills": [
+            { "skill_id": "MATH-COMB-01", "skill_name": "التباديل والتوافيق", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-PROB-01", "skill_name": "الاحتمال البسيط والمركب", "grades": ["ثاني","ثالث ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-PROB-02", "skill_name": "التوزيعات الاحتمالية (مفهوم وتطبيقات أساسية)", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-STAT-01", "skill_name": "مقاييس النزعة المركزية والتشتت", "grades": ["أول","ثاني ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "MATH-SEQ-PROOF",
+          "domain_name": "المتتابعات والمتسلسلات والاستدلال",
+          "skills": [
+            { "skill_id": "MATH-SEQ-01", "skill_name": "المتتابعات الحسابية والهندسية", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-SER-01", "skill_name": "مجموع المتسلسلات (حسابية/هندسية)", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-SER-02", "skill_name": "مفهوم المتسلسلات اللانهائية (أساسي)", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-PROOF-01", "skill_name": "البرهان الرياضي (مباشر/بالنقض)", "grades": ["ثالث ثانوي"], "bloom_default": ["تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-PROOF-02", "skill_name": "الاستقراء الرياضي", "grades": ["ثالث ثانوي"], "bloom_default": ["تحليل","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "MATH-GEO-3D-CIRC",
+          "domain_name": "الهندسة الفراغية والدوائر",
+          "skills": [
+            { "skill_id": "MATH-3D-01", "skill_name": "المساحات والحجوم للأجسام الثلاثية الأبعاد (هرم/مخروط/كرة)", "grades": ["ثاني ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-CIRC-01", "skill_name": "الزوايا في الدائرة (مركزية/محيطية) والأقواس", "grades": ["ثاني ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "MATH-CIRC-02", "skill_name": "المماس والقاطع وعلاقاتهما بالدائرة", "grades": ["ثاني ثانوي"], "bloom_default": ["تطبيق","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
           ]
         }
       ]
     },
+
     {
-      "subject": "كيمياء",
+      "subject_id": "CHEM",
+      "subject_name": "الكيمياء",
       "domains": [
         {
-          "domain": "الكيمياء العامة",
+          "domain_id": "CHEM-ATOM",
+          "domain_name": "بنية الذرة والجدول الدوري والروابط",
           "skills": [
-            {
-              "skill_id": "CHEM-001",
-              "skill_name": "تمييز المصطلحات الكيميائية الأساسية",
-              "skill_path": "كيمياء > المفاهيم > المصطلحات",
-              "subject": "كيمياء",
-              "domain": "الكيمياء العامة",
-              "suggested_grades": ["أول ثانوي", "ثاني ثانوي"],
-              "tags": ["تحصيلي"]
-            },
-            {
-              "skill_id": "CHEM-002",
-              "skill_name": "عوامل سرعة التفاعل",
-              "skill_path": "كيمياء > التفاعلات > سرعة التفاعل",
-              "subject": "كيمياء",
-              "domain": "الكيمياء الحركية",
-              "suggested_grades": ["ثاني ثانوي", "ثالث ثانوي"],
-              "tags": ["تحصيلي"]
-            },
-            {
-              "skill_id": "CHEM-003",
-              "skill_name": "التمييز بين التغير الفيزيائي والكيميائي",
-              "skill_path": "كيمياء > التغيرات > أنواع التغيرات",
-              "subject": "كيمياء",
-              "domain": "الكيمياء العامة",
-              "suggested_grades": ["أول ثانوي"],
-              "tags": ["تحصيلي"]
-            },
-            {
-              "skill_id": "CHEM-004",
-              "skill_name": "تحليل معاملات المعادلات الكيميائية",
-              "skill_path": "كيمياء > المعادلات > الموازنة",
-              "subject": "كيمياء",
-              "domain": "التفاعلات الكيميائية",
-              "suggested_grades": ["ثاني ثانوي", "ثالث ثانوي"],
-              "tags": ["تحصيلي"]
-            }
+            { "skill_id": "CHEM-ATOM-01", "skill_name": "تركيب الذرة (بروتون/نيوترون/إلكترون) والعدد الذري والكتلي", "grades": ["أول ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "CHEM-ATOM-02", "skill_name": "التوزيع الإلكتروني ومستويات الطاقة", "grades": ["أول","ثاني ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "CHEM-PER-01", "skill_name": "الاتجاهات الدورية (نصف القطر/السالبية/طاقة التأين)", "grades": ["ثاني ثانوي"], "bloom_default": ["فهم","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "CHEM-BOND-01", "skill_name": "الروابط الكيميائية (أيونية/تساهمية/فلزية) وخواصها", "grades": ["ثاني ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "CHEM-MATTER",
+          "domain_name": "حالات المادة والغازات",
+          "skills": [
+            { "skill_id": "CHEM-IMF-01", "skill_name": "قوى التجاذب بين الجزيئات وتأثيرها على الخواص", "grades": ["ثاني ثانوي"], "bloom_default": ["فهم","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "CHEM-GAS-01", "skill_name": "قوانين الغازات والعلاقات بين الضغط والحجم والحرارة", "grades": ["ثاني ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "CHEM-PHASE-01", "skill_name": "تغيرات الحالة الفيزيائية ومنحنيات التسخين/التبريد", "grades": ["أول","ثاني ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "CHEM-THERMO-KINET",
+          "domain_name": "الكيمياء الحرارية وسرعة التفاعل",
+          "skills": [
+            { "skill_id": "CHEM-THERMO-01", "skill_name": "تغير المحتوى الحراري (ΔH) وأنواع التفاعلات (ماصة/طاردة)", "grades": ["ثاني ثانوي"], "bloom_default": ["فهم","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "CHEM-HESS-01", "skill_name": "قانون هس وتطبيقاته", "grades": ["ثاني ثانوي"], "bloom_default": ["تطبيق","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "CHEM-KIN-01", "skill_name": "العوامل المؤثرة في سرعة التفاعل (تركيز/حرارة/محفز/مساحة)", "grades": ["ثاني ثانوي"], "bloom_default": ["فهم","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "CHEM-EQ",
+          "domain_name": "الاتزان الكيميائي",
+          "skills": [
+            { "skill_id": "CHEM-EQ-01", "skill_name": "كتابة تعبير ثابت الاتزان (K) وتفسيره", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "CHEM-EQ-02", "skill_name": "مبدأ لوشاتيليه (تركيز/ضغط/حرارة) وتوقع اتجاه الإزاحة", "grades": ["ثالث ثانوي"], "bloom_default": ["تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "CHEM-ACID-BASE",
+          "domain_name": "الأحماض والقواعد",
+          "skills": [
+            { "skill_id": "CHEM-AB-01", "skill_name": "نظريات الأحماض والقواعد (أرهينيوس/برونستد-لوري/لويس)", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "CHEM-PH-01", "skill_name": "حساب pH و pOH والعلاقة بينهما", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "CHEM-ELECTRO",
+          "domain_name": "الكيمياء الكهربائية",
+          "skills": [
+            { "skill_id": "CHEM-REDOX-01", "skill_name": "الأكسدة والاختزال وأعداد التأكسد", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "CHEM-GALV-01", "skill_name": "خلايا جلفانية (مفهوم/مكونات/اتجاه الإلكترونات)", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "CHEM-ELEC-01", "skill_name": "التحليل الكهربائي وتطبيقاته", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "CHEM-ORG",
+          "domain_name": "الكيمياء العضوية",
+          "skills": [
+            { "skill_id": "CHEM-ORG-01", "skill_name": "الهيدروكربونات (ألكانات/ألكينات/ألكاينات) والتسمية الأساسية", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "CHEM-ORG-02", "skill_name": "المجموعات الوظيفية وتمييزها (كحول/ألدهيد/حمض/إستر...)", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "CHEM-ORG-03", "skill_name": "البوليمرات (مفهوم وأنواع وتطبيقات)", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "CHEM-BIOCHEM",
+          "domain_name": "كيمياء الحياة",
+          "skills": [
+            { "skill_id": "CHEM-BIO-01", "skill_name": "الكربوهيدرات (تركيب/وظيفة)", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "CHEM-BIO-02", "skill_name": "الليبيدات (دهون) وخصائصها الحيوية", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "CHEM-BIO-03", "skill_name": "البروتينات والإنزيمات (بنية/وظيفة/تأثر بالعوامل)", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "CHEM-BIO-04", "skill_name": "الأحماض النووية (DNA/RNA) كمركبات كيميائية", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "CHEM-NUCLEAR-SAFETY",
+          "domain_name": "الكيمياء النووية والسلامة",
+          "skills": [
+            { "skill_id": "CHEM-NUC-01", "skill_name": "أنواع الإشعاع (ألفا/بيتا/جاما) وخصائصها", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "CHEM-NUC-02", "skill_name": "عمر النصف وتطبيقاته", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "CHEM-SAFE-01", "skill_name": "الأمن والسلامة المختبرية ورموز الخطر", "grades": ["عام"], "bloom_default": ["فهم","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
           ]
         }
       ]
     },
+
     {
-      "subject": "أحياء",
+      "subject_id": "BIO",
+      "subject_name": "الأحياء",
       "domains": [
         {
-          "domain": "الخلية والوراثة",
+          "domain_id": "BIO-DIV",
+          "domain_name": "التنوع الحيوي وتصنيف المخلوقات",
           "skills": [
-            {
-              "skill_id": "BIO-001",
-              "skill_name": "تمييز وظائف العضيات الخلوية",
-              "skill_path": "أحياء > الخلية > العضيات",
-              "subject": "أحياء",
-              "domain": "الخلية والوراثة",
-              "suggested_grades": ["أول ثانوي", "ثاني ثانوي"],
-              "tags": ["تحصيلي", "خلايا"]
-            },
-            {
-              "skill_id": "BIO-002",
-              "skill_name": "وظيفة المادة الوراثية",
-              "skill_path": "أحياء > الوراثة > DNA",
-              "subject": "أحياء",
-              "domain": "الخلية والوراثة",
-              "suggested_grades": ["ثاني ثانوي", "ثالث ثانوي"],
-              "tags": ["تحصيلي"]
-            },
-            {
-              "skill_id": "BIO-003",
-              "skill_name": "استنتاج احتمالات الوراثة (نظام ABO)",
-              "skill_path": "أحياء > الوراثة > فصائل الدم",
-              "subject": "أحياء",
-              "domain": "الخلية والوراثة",
-              "suggested_grades": ["ثالث ثانوي"],
-              "tags": ["تحصيلي", "وراثة"]
-            }
+            { "skill_id": "BIO-DIV-01", "skill_name": "مبادئ التصنيف والتسمية الثنائية", "grades": ["أول ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "BIO-DIV-02", "skill_name": "الفيروسات (خصائص/تكاثر/أثر)", "grades": ["أول ثانوي"], "bloom_default": ["فهم","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "BIO-DIV-03", "skill_name": "البكتيريا (تركيب/تكاثر/أهمية)", "grades": ["أول ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "BIO-DIV-04", "skill_name": "الطلائعيات والفطريات (خصائص وتمييز)", "grades": ["أول ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "BIO-PLANT",
+          "domain_name": "المملكة النباتية",
+          "skills": [
+            { "skill_id": "BIO-PLANT-01", "skill_name": "أنواع النباتات وتصنيفها العام", "grades": ["ثاني ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "BIO-PLANT-02", "skill_name": "أنسجة النبات ووظائفها", "grades": ["ثاني ثانوي"], "bloom_default": ["فهم","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "BIO-PLANT-03", "skill_name": "نقل الماء والغذاء في النبات (خشب/لحاء)", "grades": ["ثاني ثانوي"], "bloom_default": ["فهم","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "BIO-PLANT-04", "skill_name": "الهرمونات النباتية والاستجابات", "grades": ["ثاني ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "BIO-PLANT-05", "skill_name": "تكاثر النباتات (الزهرة/تلقيح/إخصاب) وتبادل الأجيال", "grades": ["ثاني ثانوي"], "bloom_default": ["فهم","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "BIO-ANIMAL",
+          "domain_name": "المملكة الحيوانية",
+          "skills": [
+            { "skill_id": "BIO-ANIM-01", "skill_name": "اللافقاريات والفقاريات (السمات والفروق)", "grades": ["ثاني ثانوي"], "bloom_default": ["فهم","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "BIO-HUMAN",
+          "domain_name": "أجهزة جسم الإنسان",
+          "skills": [
+            { "skill_id": "BIO-HUM-01", "skill_name": "الجهاز الهضمي (أعضاء/هضم/امتصاص)", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "BIO-HUM-02", "skill_name": "الجهاز الدوري (القلب/الأوعية/الدورة الدموية)", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "BIO-HUM-03", "skill_name": "الجهاز التنفسي (تبادل الغازات/السعات)", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "BIO-HUM-04", "skill_name": "الجهاز العصبي (عصبون/استجابة/تنظيم)", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "BIO-HUM-05", "skill_name": "الجهاز الهيكلي والعضلي (دعامة/حركة)", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "BIO-HUM-06", "skill_name": "جهاز المناعة (مناعة فطرية/مكتسبة) ومفاهيم التطعيم", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "BIO-ECO",
+          "domain_name": "علم البيئة",
+          "skills": [
+            { "skill_id": "BIO-ECO-01", "skill_name": "الجماعات الحيوية والسلاسل والشبكات الغذائية", "grades": ["أول","ثاني ثانوي"], "bloom_default": ["فهم","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "BIO-ECO-02", "skill_name": "المناطق البيئية والعوامل المؤثرة", "grades": ["ثاني ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "BIO-MOL",
+          "domain_name": "الأحياء الجزيئية والوراثة والتقنية الحيوية",
+          "skills": [
+            { "skill_id": "BIO-MOL-01", "skill_name": "تضاعف DNA", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "BIO-MOL-02", "skill_name": "تصنيع البروتين (نسخ/ترجمة) ودور mRNA", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "BIO-MOL-03", "skill_name": "الطفرات الجينية وآثارها", "grades": ["ثالث ثانوي"], "bloom_default": ["تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "BIO-BIO-TECH-01", "skill_name": "الهندسة الوراثية واستنساخ DNA (أساسيات)", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "BIO-BEH",
+          "domain_name": "سلوك الحيوان",
+          "skills": [
+            { "skill_id": "BIO-BEH-01", "skill_name": "السلوك الغريزي والسلوك المكتسب", "grades": ["ثاني ثانوي"], "bloom_default": ["فهم","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "BIO-BEH-02", "skill_name": "التعود والتعلم الشرطي (مفاهيم أساسية)", "grades": ["ثاني ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
           ]
         }
       ]
-    }
-  ],
-  "general_scientific_skills": [
+    },
+
     {
-      "skill_id": "GEN-SCI-001",
-      "skill_name": "تحويل الوحدات (المتري/الدولي) وكتابة الوحدات بشكل صحيح",
-      "skill_path": "مهارات علمية عامة > تحويل الوحدات",
-      "subject": "مهارات علمية عامة",
-      "domain": "عام",
-      "tags": ["تقارير", "مختبر", "تحصيلي"]
+      "subject_id": "PHYS",
+      "subject_name": "الفيزياء",
+      "domains": [
+        {
+          "domain_id": "PHYS-MECH",
+          "domain_name": "الميكانيكا",
+          "skills": [
+            { "skill_id": "PHYS-KIN-01", "skill_name": "الحركة (سرعة/تسارع) وتمثيلها بيانيًا", "grades": ["أول ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "PHYS-NEW-01", "skill_name": "قوانين نيوتن وتطبيقاتها", "grades": ["أول","ثاني ثانوي"], "bloom_default": ["تطبيق","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "PHYS-MOM-01", "skill_name": "الزخم وحفظ الزخم", "grades": ["ثاني ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "PHYS-WE-01", "skill_name": "الشغل والطاقة والقدرة وحفظ الطاقة", "grades": ["ثاني ثانوي"], "bloom_default": ["تطبيق","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "PHYS-ROT-GRAV",
+          "domain_name": "الحركة الدورانية والجاذبية",
+          "skills": [
+            { "skill_id": "PHYS-ROT-01", "skill_name": "العزم واتزان الأجسام ومركز الكتلة", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "PHYS-GRAV-01", "skill_name": "قانون الجذب العام وتطبيقاته الأساسية", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "PHYS-KEPL-01", "skill_name": "قوانين كبلر لحركة الكواكب (مفهوم وتطبيق)", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "PHYS-FLUID",
+          "domain_name": "ميكانيكا الموائع",
+          "skills": [
+            { "skill_id": "PHYS-FLUID-01", "skill_name": "الضغط والكثافة في السوائل", "grades": ["ثاني","ثالث ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "PHYS-ARCH-01", "skill_name": "مبدأ أرخميدس والطفو", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "PHYS-BERN-01", "skill_name": "مبدأ برنولي وتطبيقاته", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "PHYS-EM",
+          "domain_name": "الكهرباء والمغناطيسية",
+          "skills": [
+            { "skill_id": "PHYS-DC-01", "skill_name": "الدوائر الكهربائية (جهد/تيار/مقاومة) وقانون أوم", "grades": ["ثاني ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "PHYS-DC-02", "skill_name": "توصيل المقاومات (توالي/توازي) وحساب المكافئة", "grades": ["ثاني ثانوي"], "bloom_default": ["تطبيق","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "PHYS-MAG-01", "skill_name": "المجالات المغناطيسية وقوى المغناطيسية (أساسي)", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "PHYS-IND-01", "skill_name": "الحث الكهرومغناطيسي (مفهوم وتطبيق)", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "PHYS-WAV-OPT",
+          "domain_name": "الموجات والصوت والضوء",
+          "skills": [
+            { "skill_id": "PHYS-WAV-01", "skill_name": "خصائص الموجات (تردد/طول/سرعة) والعلاقات", "grades": ["أول ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "PHYS-SOUND-01", "skill_name": "تأثير دوبلر وتطبيقاته", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "PHYS-RESON-01", "skill_name": "الرنين في الأعمدة الهوائية (مفهوم/تطبيق)", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "PHYS-OPT-01", "skill_name": "المرايا والعدسات (تكون الصور ومعادلات أساسية)", "grades": ["ثالث ثانوي"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "PHYS-INT-01", "skill_name": "التداخل والحيود (مفاهيم أساسية)", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "PHYS-THERMO",
+          "domain_name": "الديناميكا الحرارية",
+          "skills": [
+            { "skill_id": "PHYS-THERM-01", "skill_name": "الحرارة وطرق انتقالها والسعة الحرارية", "grades": ["ثاني ثانوي"], "bloom_default": ["فهم","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "PHYS-THERM-02", "skill_name": "قوانين الديناميكا الحرارية (مفهوم وتطبيقات)", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        },
+        {
+          "domain_id": "PHYS-MODERN",
+          "domain_name": "الفيزياء الحديثة والإلكترونيات",
+          "skills": [
+            { "skill_id": "PHYS-ATOM-01", "skill_name": "الذرة والنواة ومقدمة عن الكم", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "PHYS-BB-01", "skill_name": "إشعاع الجسم الأسود (مفهوم عام)", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "PHYS-QM-01", "skill_name": "مبادئ أولية في ميكانيكا الكم (مفهوم)", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "PHYS-SEM-01", "skill_name": "أشباه الموصلات والوصلة الثنائية P-N (مفهوم وتطبيق)", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "PHYS-TR-01", "skill_name": "الترانزستور (فكرة ووظيفة أساسية)", "grades": ["ثالث ثانوي"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        }
+      ]
+    },
+
+    {
+      "subject_id": "GEN",
+      "subject_name": "مهارات علمية عامة (تخدم كل المواد)",
+      "domains": [
+        {
+          "domain_id": "GEN-SCI",
+          "domain_name": "طبيعة العلم والبحث والتقارير",
+          "skills": [
+            { "skill_id": "GEN-MEAS-01", "skill_name": "القياس والأدوات (اختيار الأداة/تقدير الخطأ)", "grades": ["عام"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "GEN-UNITS-01", "skill_name": "تحويل الوحدات (المتري والدولي)", "grades": ["عام"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "GEN-SCI-METH-01", "skill_name": "المنهج العلمي (فرضية/متغيرات/استنتاج)", "grades": ["عام"], "bloom_default": ["فهم","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "GEN-DATA-01", "skill_name": "تفسير البيانات (جداول/رسوم خطية/أعمدة)", "grades": ["عام"], "bloom_default": ["تطبيق","تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "GEN-GRAPH-01", "skill_name": "تحليل الرسوم البيانية واستخلاص العلاقات", "grades": ["عام"], "bloom_default": ["تحليل"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "GEN-INQ-01", "skill_name": "جمع البيانات من مصادر موثوقة (بحث واستقصاء)", "grades": ["عام"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "GEN-ETH-01", "skill_name": "الأمانة العلمية وتوثيق المصادر وتجنب الانتحال", "grades": ["عام"], "bloom_default": ["فهم"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "GEN-PRES-01", "skill_name": "العرض والإلقاء العلمي (تنظيم/وضوح/استدلال)", "grades": ["عام"], "bloom_default": ["تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } },
+            { "skill_id": "GEN-VALUES-01", "skill_name": "القيم والاتجاهات العلمية (وعي بيئي/استدامة/تعاون)", "grades": ["عام"], "bloom_default": ["فهم","تطبيق"], "question_slots": { "easy": [null,null], "medium": [null,null], "hard": [null,null] } }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -122,34 +122,54 @@
     let html = '';
 
     const subjectClasses = {
+      'الرياضيات': 'math',
       'رياضيات': 'math',
+      'الفيزياء': 'physics',
       'فيزياء': 'physics',
+      'الكيمياء': 'chemistry',
       'كيمياء': 'chemistry',
+      'الأحياء': 'biology',
       'أحياء': 'biology'
     };
 
-    State.skills.subjects.forEach(subject => {
+    const subjects = State.skills.subjects || [];
+    
+    subjects.forEach(subject => {
       let subjectSkillCount = 0;
       let domainsHtml = '';
+      const subjectName = subject.subject_name || subject.subject || '';
 
-      subject.domains.forEach(domain => {
-        const skillCount = domain.skills.length;
+      const domains = subject.domains || [];
+      domains.forEach(domain => {
+        const skills = domain.skills || [];
+        const skillCount = skills.length;
         subjectSkillCount += skillCount;
         totalSkills += skillCount;
 
-        let skillsHtml = domain.skills.map(skill => `
-          <div class="skill-item" data-skill-id="${skill.skill_id}" data-testid="skill-item-${skill.skill_id}">
-            <span class="skill-id">${skill.skill_id}</span>
-            <span class="skill-name">${skill.skill_name}</span>
-            <span class="skill-count">${getQuestionCountForSkill(skill.skill_id)} أسئلة</span>
-          </div>
-        `).join('');
+        const domainName = domain.domain_name || domain.domain || '';
+        const domainId = domain.domain_id || domain.domain || '';
+
+        let skillsHtml = skills.map(skill => {
+          const grades = skill.grades ? skill.grades.join(', ') : '';
+          const bloom = skill.bloom_default ? skill.bloom_default.join(', ') : '';
+          return `
+            <div class="skill-item" data-skill-id="${skill.skill_id}" data-testid="skill-item-${skill.skill_id}">
+              <span class="skill-id">${skill.skill_id}</span>
+              <span class="skill-name">${skill.skill_name}</span>
+              <div class="skill-meta">
+                ${grades ? `<span class="skill-grade">${grades}</span>` : ''}
+                ${bloom ? `<span class="skill-bloom">${bloom}</span>` : ''}
+              </div>
+              <span class="skill-count">${getQuestionCountForSkill(skill.skill_id)} أسئلة</span>
+            </div>
+          `;
+        }).join('');
 
         domainsHtml += `
           <div class="domain-item">
-            <div class="domain-header" data-testid="domain-${domain.domain}">
+            <div class="domain-header" data-testid="domain-${domainId}">
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
-              <h5>${domain.domain}</h5>
+              <h5>${domainName}</h5>
               <span class="badge badge-gray">${skillCount}</span>
             </div>
             <div class="skill-list">
@@ -159,11 +179,11 @@
         `;
       });
 
-      const subjectClass = subjectClasses[subject.subject] || '';
+      const subjectClass = subjectClasses[subjectName] || '';
       html += `
-        <div class="subject-group" data-testid="subject-group-${subject.subject}">
+        <div class="subject-group" data-testid="subject-group-${subjectName}">
           <div class="subject-header ${subjectClass}">
-            <h4>${subject.subject}</h4>
+            <h4>${subjectName}</h4>
             <span class="subject-count">${subjectSkillCount} مهارة</span>
           </div>
           <div class="domain-list">
