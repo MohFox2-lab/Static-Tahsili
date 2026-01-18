@@ -18,9 +18,130 @@
       totalCorrect: 0,
       totalQuestions: 0,
       totalTime: 0,
-      subjectPerformance: {}
-    }
+      subjectPerformance: {},
+      skillPerformance: {},
+      weakSkills: []
+    },
+    skillsMap: {}
   };
+
+  function buildSkillsMap() {
+    const map = {};
+    if (State.skills && State.skills.subjects) {
+      State.skills.subjects.forEach(subject => {
+        if (subject.domains) {
+          subject.domains.forEach(domain => {
+            if (domain.skills) {
+              domain.skills.forEach(skill => {
+                map[skill.skill_id] = {
+                  skill_id: skill.skill_id,
+                  skill_name: skill.skill_name,
+                  subject_id: subject.subject_id,
+                  subject_name: subject.subject_name,
+                  domain_id: domain.domain_id,
+                  domain_name: domain.domain_name,
+                  grades: skill.grades || [],
+                  bloom_default: skill.bloom_default || []
+                };
+              });
+            }
+          });
+        }
+      });
+    }
+    State.skillsMap = map;
+    window.MUBDEA_TAHSILI_SKILLS_CATALOG = map;
+    return map;
+  }
+
+  function buildSkillAnalytics(answers, questions) {
+    const skillPerformance = {};
+    const now = Date.now();
+
+    answers.forEach((answer, idx) => {
+      const question = questions[idx];
+      if (!question) return;
+
+      const skillId = question.skill_id || 'UNKNOWN';
+      const skillName = question.skill || 'مهارة غير محددة';
+      const subject = question.subject || 'غير محدد';
+      const bloom = question.bloom_level || 'غير محدد';
+      const difficulty = question.difficulty || 'متوسط';
+      const isCorrect = answer.isCorrect;
+
+      if (!skillPerformance[skillId]) {
+        const catalogInfo = State.skillsMap[skillId] || {};
+        skillPerformance[skillId] = {
+          skill_id: skillId,
+          skill_name: catalogInfo.skill_name || skillName,
+          subject: catalogInfo.subject_name || subject,
+          domain_name: catalogInfo.domain_name || '',
+          grades: catalogInfo.grades || [],
+          correct: 0,
+          total: 0,
+          mastery: 0,
+          last_seen: now,
+          blooms: {},
+          difficulties: { easy: 0, medium: 0, hard: 0 }
+        };
+      }
+
+      const sp = skillPerformance[skillId];
+      sp.total++;
+      if (isCorrect) sp.correct++;
+      sp.last_seen = now;
+      sp.mastery = Math.round((sp.correct / sp.total) * 100);
+
+      sp.blooms[bloom] = (sp.blooms[bloom] || 0) + 1;
+
+      if (difficulty === 'سهل') sp.difficulties.easy++;
+      else if (difficulty === 'صعب') sp.difficulties.hard++;
+      else sp.difficulties.medium++;
+    });
+
+    const weakSkills = Object.values(skillPerformance)
+      .filter(s => s.mastery < 70 || s.total < 2)
+      .sort((a, b) => {
+        if (a.total < 2 && b.total >= 2) return 1;
+        if (b.total < 2 && a.total >= 2) return -1;
+        if (a.mastery !== b.mastery) return a.mastery - b.mastery;
+        return b.total - a.total;
+      })
+      .slice(0, 10);
+
+    return { skillPerformance, weakSkills };
+  }
+
+  function rebuildSkillAnalyticsFromResults() {
+    const allAnswers = [];
+    const allQuestions = [];
+
+    State.testResults.forEach(result => {
+      if (result.answers && result.questions) {
+        result.answers.forEach((ans, idx) => {
+          allAnswers.push(ans);
+          allQuestions.push(result.questions[idx]);
+        });
+      }
+    });
+
+    const { skillPerformance, weakSkills } = buildSkillAnalytics(allAnswers, allQuestions);
+    State.analytics.skillPerformance = skillPerformance;
+    State.analytics.weakSkills = weakSkills;
+  }
+
+  function triggerMiniTutor(weakSkillsList) {
+    const payload = {
+      type: 'MINI_PAYLOAD',
+      weak_skills: weakSkillsList.map(s => ({
+        skill_id: s.skill_id,
+        skill_name: s.skill_name
+      })),
+      source: 'TAHSILI_REMEDY'
+    };
+    window.postMessage(payload, '*');
+    console.log('Mini Tutor Payload:', payload);
+  }
 
   async function loadData() {
     try {
@@ -37,6 +158,8 @@
       }
       
       loadFromLocalStorage();
+      buildSkillsMap();
+      rebuildSkillAnalyticsFromResults();
       updateStatsSummary();
       renderSkillsCatalog();
       renderQuestionBank();
@@ -858,19 +981,10 @@
     const container = document.getElementById('remedy-list');
     if (!container) return;
 
-    const { subjectPerformance } = State.analytics;
-    const weakSkills = [];
+    rebuildSkillAnalyticsFromResults();
+    const { weakSkills } = State.analytics;
 
-    Object.entries(subjectPerformance).forEach(([subject, data]) => {
-      if (data.total > 0) {
-        const percent = (data.correct / data.total) * 100;
-        if (percent < 70) {
-          weakSkills.push({ subject, ...data, percent: Math.round(percent) });
-        }
-      }
-    });
-
-    if (weakSkills.length === 0) {
+    if (!weakSkills || weakSkills.length === 0) {
       container.innerHTML = `
         <div class="empty-state">
           <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
@@ -881,21 +995,53 @@
       return;
     }
 
-    container.innerHTML = weakSkills.map(skill => `
-      <div class="question-card" style="border-right: 4px solid var(--danger);">
-        <div class="question-header">
-          <h4 style="font-size: 1rem;">${skill.subject}</h4>
-          <span class="badge badge-red">${skill.percent}%</span>
+    const getTopBlooms = (blooms) => {
+      return Object.entries(blooms)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 2)
+        .map(([name, count]) => `${name} (${count})`)
+        .join('، ');
+    };
+
+    const getDifficultyMix = (diff) => {
+      const parts = [];
+      if (diff.easy > 0) parts.push(`سهل: ${diff.easy}`);
+      if (diff.medium > 0) parts.push(`متوسط: ${diff.medium}`);
+      if (diff.hard > 0) parts.push(`صعب: ${diff.hard}`);
+      return parts.join(' | ') || 'لا بيانات';
+    };
+
+    container.innerHTML = weakSkills.map((skill, idx) => {
+      const insufficientData = skill.total < 2;
+      const borderColor = insufficientData ? 'var(--warning)' : 'var(--danger)';
+      const badgeClass = insufficientData ? 'badge-orange' : (skill.mastery < 40 ? 'badge-red' : 'badge-orange');
+      
+      return `
+        <div class="question-card" style="border-right: 4px solid ${borderColor};" data-testid="weak-skill-${skill.skill_id}">
+          <div class="question-header" style="flex-wrap: wrap; gap: 0.5rem;">
+            <h4 style="font-size: 1rem; flex: 1;">${skill.skill_name}</h4>
+            <span class="badge ${badgeClass}">${skill.mastery}%</span>
+            ${insufficientData ? '<span class="badge badge-gray" style="font-size: 0.75rem;">بيانات غير كافية</span>' : ''}
+          </div>
+          <div style="margin-top: 0.75rem; font-size: 0.9rem; color: var(--gray-600);">
+            <p><strong>المادة:</strong> ${skill.subject} ${skill.domain_name ? `| <strong>المجال:</strong> ${skill.domain_name}` : ''}</p>
+            <p><strong>المحاولات:</strong> ${skill.correct} صحيحة من ${skill.total}</p>
+            <p><strong>مستويات بلوم:</strong> ${getTopBlooms(skill.blooms) || 'لا بيانات'}</p>
+            <p><strong>الصعوبة:</strong> ${getDifficultyMix(skill.difficulties)}</p>
+          </div>
+          <div style="margin-top: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn btn-sm btn-primary" 
+                    onclick="window.TahsiliApp.startPracticeForSkill('${skill.skill_id}')">
+              تدريب على المهارة
+            </button>
+            <button class="btn btn-sm btn-secondary" 
+                    onclick="window.TahsiliApp.triggerMiniTutor('${skill.skill_id}')">
+              تدريب مع ميني
+            </button>
+          </div>
         </div>
-        <p style="color: var(--gray-600); margin-top: 0.5rem;">
-          ${skill.correct} صحيحة من ${skill.total} - يحتاج مزيد من التدريب
-        </p>
-        <button class="btn btn-sm btn-primary" style="margin-top: 1rem;" 
-                onclick="window.TahsiliApp.startPracticeForSubject('${skill.subject}')">
-          تدريب على ${skill.subject}
-        </button>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
 
   function showModal(title, body, buttons) {
@@ -1222,39 +1368,55 @@
     const container = document.getElementById('progress-tracking-content');
     if (!container) return;
 
-    const results = State.testResults || [];
-    if (results.length < 2) {
+    const { skillPerformance, weakSkills } = State.analytics;
+    const skillsList = Object.values(skillPerformance);
+
+    if (skillsList.length === 0) {
       container.innerHTML = `
         <div class="empty-state">
           <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M23 6l-9.5 9.5-5-5L1 18"/><polyline points="17 6 23 6 23 12"/></svg>
           <h4>لا توجد بيانات كافية</h4>
-          <p>أكمل اختبارين على الأقل لتتبع تقدمك</p>
+          <p>أكمل اختبارات لتتبع تقدمك في المهارات</p>
         </div>
       `;
       return;
     }
 
-    const progressData = results.slice(-5).map((r, i) => ({
-      index: i + 1,
-      score: r.score,
-      date: r.date
-    }));
+    const sortedSkills = skillsList.sort((a, b) => a.mastery - b.mastery).slice(0, 10);
 
     container.innerHTML = `
-      <div class="progress-chart">
-        ${progressData.map((d, i) => `
-          <div class="progress-item">
-            <div class="progress-bar-vertical" style="height: ${d.score}%;">
-              <span class="progress-value">${d.score}%</span>
-            </div>
-            <span class="progress-label">اختبار ${d.index}</span>
-          </div>
-        `).join('')}
+      <div class="table-container">
+        <table style="width: 100%;">
+          <thead>
+            <tr>
+              <th>المهارة</th>
+              <th>المادة</th>
+              <th>الإتقان</th>
+              <th>المحاولات</th>
+              <th>آخر تدريب</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sortedSkills.map(skill => {
+              const lastSeen = new Date(skill.last_seen).toLocaleDateString('ar-SA');
+              const masteryClass = skill.mastery >= 70 ? 'badge-green' : (skill.mastery >= 40 ? 'badge-orange' : 'badge-red');
+              return `
+                <tr>
+                  <td>${skill.skill_name}</td>
+                  <td>${skill.subject}</td>
+                  <td><span class="badge ${masteryClass}">${skill.mastery}%</span></td>
+                  <td>${skill.total}</td>
+                  <td>${lastSeen}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
       </div>
       <div class="progress-summary" style="margin-top: 1.5rem; padding: 1rem; background: var(--gray-50); border-radius: 8px;">
-        <p><strong>متوسط الأداء:</strong> ${Math.round(progressData.reduce((a, b) => a + b.score, 0) / progressData.length)}%</p>
-        <p><strong>أعلى درجة:</strong> ${Math.max(...progressData.map(d => d.score))}%</p>
-        <p><strong>عدد الاختبارات:</strong> ${results.length}</p>
+        <p><strong>إجمالي المهارات المُتَتَبَّعة:</strong> ${skillsList.length}</p>
+        <p><strong>المهارات الضعيفة:</strong> ${weakSkills.length}</p>
+        <p><strong>المهارات المتقنة (≥70%):</strong> ${skillsList.filter(s => s.mastery >= 70).length}</p>
       </div>
     `;
   }
@@ -1263,40 +1425,51 @@
     const container = document.getElementById('weekly-plan-content');
     if (!container) return;
 
-    const { subjectPerformance } = State.analytics;
-    const weakSubjects = Object.entries(subjectPerformance)
-      .filter(([_, data]) => data.total > 0 && (data.correct / data.total) * 100 < 70)
-      .sort((a, b) => (a[1].correct / a[1].total) - (b[1].correct / b[1].total));
+    const { weakSkills } = State.analytics;
 
-    if (weakSubjects.length === 0) {
+    if (!weakSkills || weakSkills.length === 0) {
       container.innerHTML = `
         <div class="empty-state">
           <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           <h4>لا توجد خطة مطلوبة</h4>
-          <p>أداؤك ممتاز في جميع المواد</p>
+          <p>أداؤك ممتاز في جميع المهارات</p>
         </div>
       `;
       return;
     }
 
-    const days = ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+    const top6 = weakSkills.slice(0, 6);
+    const top3 = top6.slice(0, 3);
+    const next3 = top6.slice(3, 6);
+
+    const planDays = [
+      { day: 'السبت', type: 'focus', skills: top3.slice(0, 2), desc: 'تركيز على أضعف 2 مهارات (سؤالين لكل مهارة)', color: 'var(--danger)' },
+      { day: 'الأحد', type: 'focus', skills: top3.slice(0, 3), desc: 'تركيز على أضعف 3 مهارات (سؤالين لكل مهارة)', color: 'var(--danger)' },
+      { day: 'الإثنين', type: 'practice', skills: next3.slice(0, 2), desc: 'تدريب على المهارات التالية (سؤالين لكل مهارة)', color: 'var(--warning)' },
+      { day: 'الثلاثاء', type: 'practice', skills: next3, desc: 'تدريب على المهارات التالية (سؤالين لكل مهارة)', color: 'var(--warning)' },
+      { day: 'الأربعاء', type: 'review', skills: top6, desc: 'مراجعة شاملة (سؤال واحد من كل مهارة)', color: 'var(--info)' },
+      { day: 'الخميس', type: 'test', skills: top6, desc: 'اختبار قصير (10 أسئلة من المهارات الضعيفة)', color: 'var(--primary)' },
+      { day: 'الجمعة', type: 'rest', skills: [], desc: 'راحة ومراجعة سريعة', color: 'var(--success)' }
+    ];
     
     container.innerHTML = `
       <div class="weekly-schedule">
-        ${days.map((day, i) => {
-          const subject = weakSubjects[i % weakSubjects.length];
-          return `
-            <div class="schedule-day" style="padding: 1rem; border-bottom: 1px solid var(--gray-200);">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <strong>${day}</strong>
-                <span class="badge" style="background: var(--primary); color: white; padding: 0.25rem 0.75rem; border-radius: 4px;">${subject[0]}</span>
-              </div>
-              <p style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--gray-600);">
-                مراجعة وتدريب - 30 دقيقة
-              </p>
+        ${planDays.map(plan => `
+          <div class="schedule-day" style="padding: 1rem; border-bottom: 1px solid var(--gray-200); border-right: 4px solid ${plan.color};">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+              <strong style="font-size: 1.1rem;">${plan.day}</strong>
+              <span class="badge" style="background: ${plan.color}; color: white; padding: 0.25rem 0.75rem; border-radius: 4px;">
+                ${plan.type === 'focus' ? 'تأسيس' : plan.type === 'practice' ? 'تدريب' : plan.type === 'review' ? 'مراجعة' : plan.type === 'test' ? 'اختبار' : 'راحة'}
+              </span>
             </div>
-          `;
-        }).join('')}
+            <p style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--gray-600);">${plan.desc}</p>
+            ${plan.skills.length > 0 ? `
+              <div style="margin-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.25rem;">
+                ${plan.skills.map(s => `<span class="badge badge-gray" style="font-size: 0.75rem;">${s.skill_name}</span>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `).join('')}
       </div>
     `;
   }
@@ -1305,11 +1478,9 @@
     const container = document.getElementById('suggested-activities-content');
     if (!container) return;
 
-    const { subjectPerformance } = State.analytics;
-    const weakSubjects = Object.entries(subjectPerformance)
-      .filter(([_, data]) => data.total > 0 && (data.correct / data.total) * 100 < 70);
+    const { weakSkills } = State.analytics;
 
-    if (weakSubjects.length === 0) {
+    if (!weakSkills || weakSkills.length === 0) {
       container.innerHTML = `
         <div class="empty-state">
           <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
@@ -1320,28 +1491,36 @@
       return;
     }
 
-    const activities = [
-      { type: 'فيديو', icon: '📺', desc: 'شاهد فيديو شرح المفاهيم الأساسية' },
-      { type: 'ورقة عمل', icon: '📝', desc: 'حل ورقة عمل تطبيقية' },
-      { type: 'اختبار قصير', icon: '✓', desc: 'اختبار قصير 10 أسئلة' },
-      { type: 'مراجعة', icon: '📖', desc: 'مراجعة الملخصات والقوانين' }
+    const getActivities = (skill) => [
+      { type: 'فيديو شرح', icon: 'V', desc: `شاهد فيديو شرح مهارة "${skill.skill_name}"`, color: 'var(--info)' },
+      { type: 'ورقة عمل', icon: 'W', desc: 'حل ورقة عمل تطبيقية (5 أسئلة)', color: 'var(--success)' },
+      { type: 'تدريب سريع', icon: 'Q', desc: 'اختبار قصير 3 أسئلة', color: 'var(--warning)' }
     ];
 
-    container.innerHTML = weakSubjects.map(([subject, data]) => `
+    container.innerHTML = weakSkills.slice(0, 5).map(skill => `
       <div class="card" style="margin-bottom: 1rem;">
         <div class="card-header" style="background: linear-gradient(135deg, var(--primary) 0%, var(--info) 100%); color: white;">
-          <h4>${subject}</h4>
-          <span style="font-size: 0.9rem;">الأداء: ${Math.round((data.correct / data.total) * 100)}%</span>
+          <h4 style="font-size: 1rem;">${skill.skill_name}</h4>
+          <div style="font-size: 0.85rem;">
+            <span>${skill.subject}</span> | <span>الإتقان: ${skill.mastery}%</span>
+          </div>
         </div>
         <div class="card-body">
-          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem;">
-            ${activities.map(act => `
-              <div style="padding: 0.75rem; background: var(--gray-50); border-radius: 8px; cursor: pointer;" class="hover-card">
-                <div style="font-size: 1.5rem; margin-bottom: 0.25rem;">${act.icon}</div>
-                <strong style="font-size: 0.85rem;">${act.type}</strong>
-                <p style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.25rem;">${act.desc}</p>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem;">
+            ${getActivities(skill).map(act => `
+              <div style="padding: 0.75rem; background: var(--gray-50); border-radius: 8px; cursor: pointer; text-align: center; border: 2px solid transparent; transition: all 0.2s;" 
+                   onmouseover="this.style.borderColor='${act.color}'" 
+                   onmouseout="this.style.borderColor='transparent'">
+                <div style="width: 36px; height: 36px; background: ${act.color}; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.5rem; font-weight: bold;">${act.icon}</div>
+                <strong style="font-size: 0.85rem; display: block;">${act.type}</strong>
+                <p style="font-size: 0.7rem; color: var(--gray-500); margin-top: 0.25rem;">${act.desc}</p>
               </div>
             `).join('')}
+          </div>
+          <div style="margin-top: 1rem; text-align: center;">
+            <button class="btn btn-sm btn-secondary" onclick="window.TahsiliApp.triggerMiniTutor('${skill.skill_id}')" style="font-size: 0.85rem;">
+              <span style="margin-left: 0.25rem;">&#9654;</span> تدريب مع ميني تيوتور
+            </button>
           </div>
         </div>
       </div>
@@ -1352,10 +1531,10 @@
     const container = document.getElementById('adaptive-decisions-content');
     if (!container) return;
 
-    const results = State.testResults || [];
-    const { subjectPerformance } = State.analytics;
+    const { skillPerformance, weakSkills } = State.analytics;
+    const skillsList = Object.values(skillPerformance);
 
-    if (results.length === 0) {
+    if (skillsList.length === 0) {
       container.innerHTML = `
         <div class="empty-state">
           <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -1366,54 +1545,113 @@
       return;
     }
 
-    const avgScore = results.reduce((a, r) => a + r.score, 0) / results.length;
-    let recommendation = '';
-    let priorityLevel = '';
-    let priorityColor = '';
+    const getDecision = (skill) => {
+      if (skill.mastery < 40) {
+        return { level: 'تأسيس', color: 'var(--danger)', recommendation: 'مراجعة الأساسيات + ميني تيوتور', questionsPerWeek: 'غير محدد (حتى الفهم)' };
+      } else if (skill.mastery < 70) {
+        return { level: 'تدريب مركز', color: 'var(--warning)', recommendation: 'تكثيف التدريب على هذه المهارة', questionsPerWeek: '6 أسئلة/أسبوع' };
+      } else {
+        return { level: 'صيانة', color: 'var(--success)', recommendation: 'الحفاظ على المستوى', questionsPerWeek: '2 أسئلة/أسبوع' };
+      }
+    };
 
-    if (avgScore >= 80) {
-      recommendation = 'أداؤك ممتاز! ركز على الأسئلة الصعبة والتحليلية لرفع مستواك أكثر.';
-      priorityLevel = 'منخفضة';
-      priorityColor = 'var(--success)';
-    } else if (avgScore >= 60) {
-      recommendation = 'أداء جيد. ننصح بزيادة التدريب على المواد الضعيفة وحل أسئلة متنوعة.';
-      priorityLevel = 'متوسطة';
-      priorityColor = 'var(--warning)';
-    } else {
-      recommendation = 'يحتاج تحسين. ننصح بمراجعة الأساسيات والتركيز على الفهم قبل التطبيق.';
-      priorityLevel = 'عالية';
-      priorityColor = 'var(--danger)';
-    }
+    const foundationSkills = weakSkills.filter(s => s.mastery < 40);
+    const practiceSkills = weakSkills.filter(s => s.mastery >= 40 && s.mastery < 70);
+    const masteredSkills = skillsList.filter(s => s.mastery >= 70);
 
     container.innerHTML = `
-      <div class="decision-card" style="background: white; padding: 1.5rem; border-radius: 12px; border-right: 4px solid ${priorityColor};">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-          <h4>التوصية الرئيسية</h4>
-          <span style="background: ${priorityColor}; color: white; padding: 0.25rem 0.75rem; border-radius: 4px; font-size: 0.85rem;">
-            أولوية ${priorityLevel}
-          </span>
+      <div style="display: grid; gap: 1rem;">
+        <!-- Summary Cards -->
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+          <div class="card" style="text-align: center; border-top: 4px solid var(--danger);">
+            <div class="card-body">
+              <div style="font-size: 2rem; font-weight: bold; color: var(--danger);">${foundationSkills.length}</div>
+              <div style="font-size: 0.9rem; color: var(--gray-600);">تحتاج تأسيس</div>
+              <div style="font-size: 0.75rem; color: var(--gray-400);">أقل من 40%</div>
+            </div>
+          </div>
+          <div class="card" style="text-align: center; border-top: 4px solid var(--warning);">
+            <div class="card-body">
+              <div style="font-size: 2rem; font-weight: bold; color: var(--warning);">${practiceSkills.length}</div>
+              <div style="font-size: 0.9rem; color: var(--gray-600);">تدريب مركز</div>
+              <div style="font-size: 0.75rem; color: var(--gray-400);">40% - 69%</div>
+            </div>
+          </div>
+          <div class="card" style="text-align: center; border-top: 4px solid var(--success);">
+            <div class="card-body">
+              <div style="font-size: 2rem; font-weight: bold; color: var(--success);">${masteredSkills.length}</div>
+              <div style="font-size: 0.9rem; color: var(--gray-600);">متقنة</div>
+              <div style="font-size: 0.75rem; color: var(--gray-400);">70% فأكثر</div>
+            </div>
+          </div>
         </div>
-        <p style="color: var(--gray-700); line-height: 1.6;">${recommendation}</p>
-        
-        <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--gray-200);">
-          <h5 style="margin-bottom: 0.75rem;">إحصائيات سريعة</h5>
-          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; text-align: center;">
-            <div>
-              <div style="font-size: 1.5rem; font-weight: bold; color: var(--primary);">${Math.round(avgScore)}%</div>
-              <div style="font-size: 0.8rem; color: var(--gray-500);">متوسط الأداء</div>
-            </div>
-            <div>
-              <div style="font-size: 1.5rem; font-weight: bold; color: var(--info);">${results.length}</div>
-              <div style="font-size: 0.8rem; color: var(--gray-500);">اختبارات مكتملة</div>
-            </div>
-            <div>
-              <div style="font-size: 1.5rem; font-weight: bold; color: var(--success);">${Object.values(subjectPerformance).filter(d => d.total > 0 && (d.correct / d.total) >= 0.7).length}</div>
-              <div style="font-size: 0.8rem; color: var(--gray-500);">مواد متقنة</div>
-            </div>
+
+        <!-- Detailed Decisions -->
+        <div class="card">
+          <div class="card-header">
+            <h4>القرارات التفصيلية للمهارات الضعيفة</h4>
+          </div>
+          <div class="card-body">
+            ${weakSkills.length === 0 ? '<p style="color: var(--gray-500);">لا توجد مهارات ضعيفة - أداء ممتاز!</p>' : 
+              weakSkills.slice(0, 6).map(skill => {
+                const decision = getDecision(skill);
+                return `
+                  <div style="padding: 1rem; margin-bottom: 0.75rem; background: var(--gray-50); border-radius: 8px; border-right: 4px solid ${decision.color};">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                      <strong>${skill.skill_name}</strong>
+                      <span class="badge" style="background: ${decision.color}; color: white;">${decision.level}</span>
+                    </div>
+                    <div style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--gray-600);">
+                      <p><strong>الإتقان:</strong> ${skill.mastery}% | <strong>المحاولات:</strong> ${skill.total}</p>
+                      <p><strong>التوصية:</strong> ${decision.recommendation}</p>
+                      <p><strong>الجرعة:</strong> ${decision.questionsPerWeek}</p>
+                    </div>
+                    ${skill.mastery < 40 ? `
+                      <button class="btn btn-sm btn-primary" style="margin-top: 0.5rem;" onclick="window.TahsiliApp.triggerMiniTutor('${skill.skill_id}')">
+                        بدء ميني تيوتور
+                      </button>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')
+            }
           </div>
         </div>
       </div>
     `;
+  }
+
+  function startPracticeForSkill(skillId) {
+    const skillQuestions = State.questions.filter(q => q.skill_id === skillId);
+    if (skillQuestions.length === 0) {
+      alert('لا توجد أسئلة متاحة لهذه المهارة');
+      return;
+    }
+    
+    const count = Math.min(skillQuestions.length, 5);
+    const selected = shuffleArray(skillQuestions).slice(0, count);
+    
+    startTestWithQuestions(selected, 'practice', false, null);
+  }
+
+  function startTestWithQuestions(questions, mode, timed, timeLimit) {
+    State.testSession = {
+      mode: mode,
+      questions: questions,
+      currentIndex: 0,
+      answers: new Array(questions.length).fill(null),
+      flagged: new Array(questions.length).fill(false),
+      startTime: Date.now(),
+      timed: timed,
+      timeLimit: timeLimit,
+      timeRemaining: timeLimit ? timeLimit * 60 : null
+    };
+
+    switchTab('cbt');
+    renderCBTQuestion();
+    if (timed && timeLimit) {
+      startTimer();
+    }
   }
 
   window.TahsiliApp = {
@@ -1422,7 +1660,19 @@
         showReview(State.testResults[index]);
       }
     },
-    startPracticeForSubject: startPracticeForSubject
+    startPracticeForSubject: startPracticeForSubject,
+    startPracticeForSkill: startPracticeForSkill,
+    triggerMiniTutor: (skillId) => {
+      const skill = State.analytics.skillPerformance[skillId];
+      if (skill) {
+        triggerMiniTutor([skill]);
+      } else {
+        const weakSkill = State.analytics.weakSkills.find(s => s.skill_id === skillId);
+        if (weakSkill) {
+          triggerMiniTutor([weakSkill]);
+        }
+      }
+    }
   };
 
   document.addEventListener('DOMContentLoaded', () => {

@@ -1,0 +1,92 @@
+Checkpoint Next: Upgrade Remedy to Skill-based (NO UI/CSS changes)
+
+Goal:
+
+* Keep current Remedy UI (Sub-Tabs + cards + CSS) exactly as is.
+* Change Remedy DATA from Subject-based to Skill-based.
+* Data source:
+
+  1. Answers + questions in data/seed_questions.json (skill_id, skill, subject, bloom_level, difficulty)
+  2. Skills catalog in data/skills_catalog_tahsili_unified.json (to enrich: domain/unit/secondary tags)
+
+Rules (Brain Logic v0.1):
+
+* Weak skill threshold: < 70%
+* Minimum attempts to judge a skill: >= 2 questions (otherwise mark as "Needs more evidence")
+* Priority order: lowest mastery first, then by attempts desc.
+* Produce Top weak skills: 10 (or fewer)
+
+Implementation Requirements (app.js only):
+
+1. Add analytics builder:
+
+* Create function buildSkillAnalytics(answers, questions):
+  returns {
+  skillPerformance: {
+  [skill_id]: {
+  skill_id, skill_name, subject,
+  correct, total, mastery, last_seen,
+  blooms: { ...counts },
+  difficulties: { easy/medium/hard counts },
+  secondary_tags: []
+  }
+  },
+  weakSkills: [ ...sorted skill objects ... ]
+  }
+
+2. Catalog enrichment:
+
+* Load skills catalog once (reuse existing fetch pattern):
+  window.MUBDEA_TAHSILI_SKILLS_CATALOG
+* Build a map: skill_id -> {domain_name, unit_name?, secondary_skill_tags?}
+* When building skillPerformance, enrich each skill item with:
+  domain_name, unit_name (if present), secondary_tags
+
+3. Update updateRemedy() behavior:
+
+* Instead of using subjectPerformance, use analytics.skillPerformance + analytics.weakSkills
+* For each weak skill card show:
+
+  * Skill name
+  * Mastery %
+  * Attempts (total)
+  * Subject + Domain
+  * Bloom summary (top 2)
+  * Difficulty mix
+* If total < 2: label "بيانات غير كافية" and push to bottom.
+
+4. Sub-tabs content mapping (keep UI same):
+
+* "المهارات الضعيفة": list weakSkills cards (skill-based)
+* "تتبع التقدم": show table summary per skill (mastery trend placeholder: last_seen)
+* "الخطة الأسبوعية": auto-generate 7-day plan:
+  day1-2: top 3 weak skills (2 questions each)
+  day3-4: next 3 skills
+  day5: mixed review (1 question each from top 6)
+  day6: mini test (10 Q from weak skills)
+  day7: rest/flash review
+* "الأنشطة المقترحة": for each weak skill, show 3 activities (generic templates) + QR placeholder
+* "القرارات التكيفية": generate actionable decisions:
+
+  * if mastery < 40%: "تأسيس" + recommend Mini Tutor trigger
+  * 40-69%: "تدريب مركز" + 6 questions/week
+  * > =70%: "صيانة" + 2 questions/week
+
+5. Mini Tutor hook (no new tab):
+
+* When user clicks a button (existing or add minimal inside cards) "تدريب مع ميني":
+  send postMessage/event:
+  { type:"MINI_PAYLOAD", weak_skills:[{skill_id, skill_name}], source:"TAHSILI_REMEDY" }
+* Do not implement Mini UI here; only payload trigger.
+
+Deliverable:
+
+* Update app.js with the above logic.
+* Do NOT change index.html layout or app.css.
+* Keep existing data structures; only extend analytics.
+
+After finishing, reply with:
+
+* Which functions were added
+* Where updateRemedy now uses skillPerformance
+* Confirm no UI/CSS changes
