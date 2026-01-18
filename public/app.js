@@ -22,6 +22,7 @@
       skillPerformance: {},
       weakSkills: [],
       domainPerformance: {},
+      bloomPerformance: {},
       secondaryTagPerformance: {}
     },
     skillsMap: {}
@@ -64,7 +65,9 @@
   function buildSkillAnalytics(answers, questions) {
     const skillPerformance = {};
     const domainPerformance = {};
+    const bloomPerformance = {};
     const secondaryTagPerformance = {};
+    const skillTagTracker = {};
     const now = Date.now();
 
     answers.forEach((answer, idx) => {
@@ -109,6 +112,24 @@
       else if (difficulty === 'صعب') sp.difficulties.hard++;
       else sp.difficulties.medium++;
 
+      if (bloom && bloom !== 'غير محدد') {
+        if (!bloomPerformance[bloom]) {
+          bloomPerformance[bloom] = {
+            bloom_level: bloom,
+            correct: 0,
+            total: 0,
+            mastery: 0,
+            top_skills: []
+          };
+        }
+        bloomPerformance[bloom].total++;
+        if (isCorrect) bloomPerformance[bloom].correct++;
+        bloomPerformance[bloom].mastery = computeAggregate(
+          bloomPerformance[bloom].correct,
+          bloomPerformance[bloom].total
+        );
+      }
+
       const domainName = catalogInfo.domain_name || question.skill_path?.split(' > ')[1] || 'غير محدد';
       if (domainName && domainName !== 'غير محدد') {
         if (!domainPerformance[domainName]) {
@@ -149,16 +170,45 @@
           secondaryTagPerformance[tag].correct,
           secondaryTagPerformance[tag].total
         );
+
+        if (!skillTagTracker[tag]) skillTagTracker[tag] = {};
+        if (!skillTagTracker[tag][skillId]) {
+          skillTagTracker[tag][skillId] = { correct: 0, total: 0 };
+        }
+        skillTagTracker[tag][skillId].total++;
+        if (isCorrect) skillTagTracker[tag][skillId].correct++;
       });
     });
 
-    Object.values(secondaryTagPerformance).forEach(tagData => {
+    Object.keys(secondaryTagPerformance).forEach(tag => {
+      const tagData = secondaryTagPerformance[tag];
+      const skillsForTag = skillTagTracker[tag] || {};
+      const relatedSkills = Object.entries(skillsForTag)
+        .map(([skillId, data]) => {
+          const skillInfo = skillPerformance[skillId] || {};
+          return {
+            skill_id: skillId,
+            skill_name: skillInfo.skill_name || skillId,
+            mastery: computeAggregate(data.correct, data.total),
+            total: data.total
+          };
+        })
+        .sort((a, b) => {
+          if (a.mastery !== b.mastery) return a.mastery - b.mastery;
+          return b.total - a.total;
+        })
+        .slice(0, 5);
+      tagData.top_skills = relatedSkills;
+    });
+
+    Object.keys(bloomPerformance).forEach(bloom => {
+      const bloomData = bloomPerformance[bloom];
       const relatedSkills = Object.values(skillPerformance)
-        .filter(s => s.secondary_tags && s.secondary_tags.includes(tagData.tag))
+        .filter(s => s.blooms && s.blooms[bloom])
         .sort((a, b) => a.mastery - b.mastery)
         .slice(0, 3)
         .map(s => ({ skill_id: s.skill_id, skill_name: s.skill_name, mastery: s.mastery }));
-      tagData.top_skills = relatedSkills;
+      bloomData.top_skills = relatedSkills;
     });
 
     const weakSkills = Object.values(skillPerformance)
@@ -171,7 +221,7 @@
       })
       .slice(0, 10);
 
-    return { skillPerformance, weakSkills, domainPerformance, secondaryTagPerformance };
+    return { skillPerformance, weakSkills, domainPerformance, bloomPerformance, secondaryTagPerformance };
   }
 
   function rebuildSkillAnalyticsFromResults() {
@@ -187,21 +237,32 @@
       }
     });
 
-    const { skillPerformance, weakSkills, domainPerformance, secondaryTagPerformance } = 
+    const { skillPerformance, weakSkills, domainPerformance, bloomPerformance, secondaryTagPerformance } = 
       buildSkillAnalytics(allAnswers, allQuestions);
     State.analytics.skillPerformance = skillPerformance;
     State.analytics.weakSkills = weakSkills;
     State.analytics.domainPerformance = domainPerformance;
+    State.analytics.bloomPerformance = bloomPerformance;
     State.analytics.secondaryTagPerformance = secondaryTagPerformance;
   }
 
   function generateStudentReport() {
-    const { skillPerformance, weakSkills, domainPerformance, secondaryTagPerformance, subjectPerformance } = State.analytics;
+    const { skillPerformance, weakSkills, domainPerformance, bloomPerformance, secondaryTagPerformance, subjectPerformance } = State.analytics;
     const results = State.testResults || [];
 
-    const weakSecondaryTags = Object.values(secondaryTagPerformance)
+    const weakSecondaryTags = Object.values(secondaryTagPerformance || {})
       .filter(t => t.mastery < 70)
-      .sort((a, b) => a.mastery - b.mastery);
+      .sort((a, b) => {
+        if (a.mastery !== b.mastery) return a.mastery - b.mastery;
+        return b.total - a.total;
+      });
+
+    const weakBloomLevels = Object.values(bloomPerformance || {})
+      .filter(b => b.mastery < 70)
+      .sort((a, b) => {
+        if (a.mastery !== b.mastery) return a.mastery - b.mastery;
+        return b.total - a.total;
+      });
 
     const subjectDomainSkillTree = {};
     Object.values(skillPerformance).forEach(skill => {
@@ -235,6 +296,26 @@
         domain: s.domain_name,
         mastery: s.mastery,
         attempts: s.total
+      })),
+      bloomPerformance: Object.values(bloomPerformance || {}).map(b => ({
+        bloom_level: b.bloom_level,
+        correct: b.correct,
+        total: b.total,
+        mastery: b.mastery,
+        top_skills: b.top_skills
+      })),
+      weak_bloom_levels: weakBloomLevels.map(b => ({
+        bloom_level: b.bloom_level,
+        mastery: b.mastery,
+        attempts: b.total,
+        related_skills: b.top_skills
+      })),
+      secondaryTagPerformance: Object.values(secondaryTagPerformance || {}).map(t => ({
+        tag: t.tag,
+        correct: t.correct,
+        total: t.total,
+        mastery: t.mastery,
+        top_skills: t.top_skills
       })),
       weak_secondary_tags: weakSecondaryTags.map(t => ({
         tag: t.tag,
@@ -1084,6 +1165,7 @@
     }).join('');
 
     renderDomainAnalytics();
+    renderBloomAnalytics();
     renderSecondaryTagAnalytics();
   }
 
@@ -1133,13 +1215,56 @@
     `;
   }
 
+  function renderBloomAnalytics() {
+    const container = document.getElementById('bloom-analytics');
+    if (!container) return;
+
+    const { bloomPerformance } = State.analytics;
+    const blooms = Object.values(bloomPerformance || {})
+      .sort((a, b) => {
+        if (a.mastery !== b.mastery) return a.mastery - b.mastery;
+        return b.total - a.total;
+      });
+
+    if (blooms.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state" style="padding: 2rem;">
+          <p style="color: var(--gray-500);">أكمل اختبارات لعرض تحليل مستويات بلوم</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = `
+      <div style="display: grid; gap: 0.75rem;">
+        ${blooms.map(b => {
+          const masteryClass = b.mastery >= 70 ? 'badge-green' : (b.mastery >= 40 ? 'badge-orange' : 'badge-red');
+          return `
+            <div style="padding: 1rem; background: var(--gray-50); border-radius: 8px; border-right: 3px solid ${b.mastery >= 70 ? 'var(--success)' : b.mastery >= 40 ? 'var(--warning)' : 'var(--danger)'};">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                <strong>${b.bloom_level}</strong>
+                <span class="badge ${masteryClass}">${b.mastery}%</span>
+              </div>
+              <div style="font-size: 0.85rem; color: var(--gray-500); margin-top: 0.5rem;">
+                ${b.correct}/${b.total} صحيح${b.top_skills && b.top_skills.length > 0 ? ` | أضعف المهارات: ${b.top_skills.map(s => s.skill_name).slice(0, 2).join('، ')}` : ''}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
   function renderSecondaryTagAnalytics() {
     const container = document.getElementById('secondary-tag-analytics');
     if (!container) return;
 
     const { secondaryTagPerformance } = State.analytics;
-    const tags = Object.values(secondaryTagPerformance)
-      .sort((a, b) => a.mastery - b.mastery);
+    const tags = Object.values(secondaryTagPerformance || {})
+      .sort((a, b) => {
+        if (a.mastery !== b.mastery) return a.mastery - b.mastery;
+        return b.total - a.total;
+      });
 
     if (tags.length === 0) {
       container.innerHTML = `
@@ -1161,7 +1286,7 @@
                 <span class="badge ${masteryClass}">${t.mastery}%</span>
               </div>
               <div style="font-size: 0.85rem; color: var(--gray-500); margin-top: 0.5rem;">
-                ${t.total} محاولة${t.top_skills.length > 0 ? ` | أضعف المهارات: ${t.top_skills.map(s => s.skill_name).slice(0, 2).join('، ')}` : ''}
+                ${t.correct}/${t.total} صحيح${t.top_skills && t.top_skills.length > 0 ? ` | أضعف المهارات: ${t.top_skills.map(s => s.skill_name).slice(0, 2).join('، ')}` : ''}
               </div>
             </div>
           `;
