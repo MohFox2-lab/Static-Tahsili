@@ -1117,6 +1117,71 @@
         sidebar.classList.toggle('open');
       });
     }
+
+    const cbtEndTest = document.getElementById('cbt-end-test');
+    if (cbtEndTest) {
+      cbtEndTest.addEventListener('click', showEndTestModal);
+    }
+
+    const btnContinueTest = document.getElementById('btn-continue-test');
+    if (btnContinueTest) {
+      btnContinueTest.addEventListener('click', hideEndTestModal);
+    }
+
+    const btnConfirmEnd = document.getElementById('btn-confirm-end');
+    if (btnConfirmEnd) {
+      btnConfirmEnd.addEventListener('click', () => {
+        hideEndTestModal();
+        submitTest();
+      });
+    }
+
+    const endTestModalOverlay = document.getElementById('end-test-modal-overlay');
+    if (endTestModalOverlay) {
+      endTestModalOverlay.addEventListener('click', (e) => {
+        if (e.target === endTestModalOverlay) hideEndTestModal();
+      });
+    }
+  }
+
+  function showEndTestModal() {
+    const unanswered = State.testSession.questions.filter(q => !State.testSession.answers[q.id]).length;
+    const isSimulation = State.testSession.mode === 'simulation';
+    const typeText = isSimulation ? 'الاختبار' : 'التدريب';
+    
+    const modalTitle = document.getElementById('end-test-modal-title');
+    const typeTextSpan = document.getElementById('end-test-type-text');
+    const warningEl = document.getElementById('end-test-warning');
+    const unansweredEl = document.getElementById('end-test-unanswered');
+    const unansweredCount = document.getElementById('unanswered-count');
+    const btnContinue = document.getElementById('btn-continue-test');
+    const btnConfirm = document.getElementById('btn-confirm-end');
+    const cbtEndText = document.getElementById('cbt-end-text');
+    
+    if (modalTitle) modalTitle.textContent = `إنهاء ${typeText}`;
+    if (typeTextSpan) typeTextSpan.textContent = typeText;
+    if (btnContinue) btnContinue.textContent = `استكمال ${typeText}`;
+    if (btnConfirm) btnConfirm.textContent = `إنهاء ${typeText}`;
+    if (cbtEndText) cbtEndText.textContent = `إنهاء ${typeText}`;
+    
+    if (unanswered > 0) {
+      if (warningEl) warningEl.classList.remove('hidden');
+      if (unansweredEl) {
+        unansweredEl.classList.remove('hidden');
+        if (unansweredCount) unansweredCount.textContent = unanswered;
+      }
+    } else {
+      if (warningEl) warningEl.classList.add('hidden');
+      if (unansweredEl) unansweredEl.classList.add('hidden');
+    }
+    
+    const overlay = document.getElementById('end-test-modal-overlay');
+    if (overlay) overlay.classList.remove('hidden');
+  }
+
+  function hideEndTestModal() {
+    const overlay = document.getElementById('end-test-modal-overlay');
+    if (overlay) overlay.classList.add('hidden');
   }
 
   window.TahsiliApp = {
