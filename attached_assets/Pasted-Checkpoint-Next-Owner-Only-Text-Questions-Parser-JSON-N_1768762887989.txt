@@ -1,0 +1,74 @@
+Checkpoint Next: Owner-Only Text Questions Parser -> JSON (NO engine rewrite)
+
+Goal:
+Add an Owner-only tool to paste Tahsili questions as TEXT and convert them into the same schema used by data/seed_questions.json.
+
+Hard Rules:
+
+* No AI generation.
+* No UI redesign. Use a simple modal/panel within existing style.
+* Owner-only access via a local toggle:
+  localStorage.MUBDEA_OWNER_MODE = "1"
+  (If not set, hide the tool)
+
+Input Format (v0.1 - strict but practical):
+Each question block:
+Q: <question text>
+A) <choice>
+B) <choice>
+C) <choice>
+D) <choice>
+ANS: <A|B|C|D>
+SKILL_ID: <skill_id>
+SUBJECT: <MATH|BIO|CHEM|PHYS> (optional if derivable from skill_id prefix)
+BLOOM: <تذكر|فهم|تطبيق|تحليل> (optional)
+DIFF: <سهل|متوسط|صعب> (optional)
+EXPLAIN: <short explanation> (optional, can be blank for now)
+
+Parser Output:
+
+* Produce an array of Question objects compatible with existing seed_questions.json:
+  {
+  id, subject, skill_id, skill, bloom_level, difficulty,
+  question, choices:[...], answer_index,
+  explain, why_correct, why_wrong:[...],
+  secondary_skill_tags:[...], domain_name
+  }
+
+Implementation Steps (app.js):
+
+1. Add UI:
+
+* In Question Bank tab (or Settings) add small button "أداة المالك: استيراد نص" shown only if owner mode enabled.
+* Open a modal with textarea + "تحويل" + "إضافة للبنك" + "تحميل JSON" buttons.
+
+2. Implement:
+
+* parseOwnerTextQuestions(text) -> {items, errors}
+* Validate:
+
+  * Must have Q, 4 choices, ANS, SKILL_ID.
+  * Map ANS letter to answer_index.
+  * Enrich from skillsMap:
+    skill name, subject, domain_name, secondary_skill_tags.
+  * If BLOOM/DIFF missing, set defaults:
+    bloom_level = skillsMap.default_bloom[0] or "فهم"
+    difficulty = "متوسط"
+
+3. Add-to-bank:
+
+* Merge parsed items into in-memory questions list.
+* Persist to localStorage.MUBDEA_TAHSILI_CUSTOM_QUESTIONS as JSON array.
+* On app load, append these custom questions to seed_questions.
+
+4. Export:
+
+* Allow download of:
+  mubdea_tahsili_seed_questions_custom_<timestamp>.json
+  (only the custom items)
+
+Deliverable:
+
+* app.js updated with the parser + owner tool
+* Confirm no change to exam runner and no styling overhaul
+* Return sample input + parsed output example (1 question)

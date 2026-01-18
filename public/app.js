@@ -2017,6 +2017,232 @@
     }
   }
 
+  let parsedOwnerQuestions = [];
+
+  function isOwnerMode() {
+    return localStorage.getItem('MUBDEA_OWNER_MODE') === '1';
+  }
+
+  function checkOwnerMode() {
+    const btn = document.getElementById('owner-import-btn');
+    if (btn) {
+      btn.style.display = isOwnerMode() ? 'inline-flex' : 'none';
+    }
+  }
+
+  function openOwnerImportModal() {
+    if (!isOwnerMode()) return;
+    const modal = document.getElementById('owner-import-modal');
+    if (modal) {
+      modal.style.display = 'flex';
+      document.getElementById('owner-import-text').value = '';
+      document.getElementById('owner-import-errors').innerHTML = '';
+      document.getElementById('owner-import-preview').innerHTML = '';
+      document.getElementById('btn-add-to-bank').disabled = true;
+      parsedOwnerQuestions = [];
+    }
+  }
+
+  function closeOwnerImportModal() {
+    const modal = document.getElementById('owner-import-modal');
+    if (modal) {
+      modal.style.display = 'none';
+    }
+  }
+
+  function parseOwnerTextQuestions(text) {
+    const items = [];
+    const errors = [];
+    const blocks = text.split(/\n\s*\n/).filter(b => b.trim());
+    const answerMap = { 'A': 0, 'B': 1, 'C': 2, 'D': 3 };
+    const subjectMap = {
+      'MATH': 'رياضيات',
+      'BIO': 'أحياء',
+      'CHEM': 'كيمياء',
+      'PHYS': 'فيزياء',
+      'PHY': 'فيزياء'
+    };
+
+    blocks.forEach((block, idx) => {
+      const lines = block.split('\n').map(l => l.trim()).filter(l => l);
+      const data = {};
+
+      lines.forEach(line => {
+        if (line.startsWith('Q:')) data.question = line.slice(2).trim();
+        else if (line.startsWith('A)')) data.optA = line.slice(2).trim();
+        else if (line.startsWith('B)')) data.optB = line.slice(2).trim();
+        else if (line.startsWith('C)')) data.optC = line.slice(2).trim();
+        else if (line.startsWith('D)')) data.optD = line.slice(2).trim();
+        else if (line.startsWith('ANS:')) data.ans = line.slice(4).trim().toUpperCase();
+        else if (line.startsWith('SKILL_ID:')) data.skillId = line.slice(9).trim();
+        else if (line.startsWith('SUBJECT:')) data.subject = line.slice(8).trim();
+        else if (line.startsWith('BLOOM:')) data.bloom = line.slice(6).trim();
+        else if (line.startsWith('DIFF:')) data.diff = line.slice(5).trim();
+        else if (line.startsWith('EXPLAIN:')) data.explain = line.slice(8).trim();
+      });
+
+      const blockErrors = [];
+      if (!data.question) blockErrors.push('Q مفقود');
+      if (!data.optA) blockErrors.push('A مفقود');
+      if (!data.optB) blockErrors.push('B مفقود');
+      if (!data.optC) blockErrors.push('C مفقود');
+      if (!data.optD) blockErrors.push('D مفقود');
+      if (!data.ans || !['A', 'B', 'C', 'D'].includes(data.ans)) blockErrors.push('ANS غير صالح');
+      if (!data.skillId) blockErrors.push('SKILL_ID مفقود');
+
+      if (blockErrors.length > 0) {
+        errors.push(`سؤال ${idx + 1}: ${blockErrors.join('، ')}`);
+        return;
+      }
+
+      const skillInfo = State.skillsMap[data.skillId] || {};
+      const subjectPrefix = data.skillId.split('-')[0];
+      let subject = data.subject ? subjectMap[data.subject.toUpperCase()] || data.subject : 
+                    skillInfo.subject_name || subjectMap[subjectPrefix] || 'غير محدد';
+
+      const bloom = data.bloom || (skillInfo.bloom_default && skillInfo.bloom_default[0]) || 'فهم';
+      const difficulty = data.diff || 'متوسط';
+      const timestamp = Date.now();
+      const customId = `CQ-${timestamp}-${idx + 1}`;
+
+      items.push({
+        id: customId,
+        subject: subject,
+        track: 'علمي',
+        grade: skillInfo.grades && skillInfo.grades[0] ? skillInfo.grades[0] : 'ثالث ثانوي',
+        year_weight_tag: '50%',
+        question_text: data.question,
+        question_type: 'اختيار من متعدد',
+        options: [data.optA, data.optB, data.optC, data.optD],
+        correct_answer: [data.optA, data.optB, data.optC, data.optD][answerMap[data.ans]],
+        difficulty: difficulty,
+        bloom_level: bloom,
+        skill: skillInfo.skill_name || data.skillId,
+        skill_id: data.skillId,
+        skill_path: skillInfo.subject_name && skillInfo.domain_name 
+          ? `${skillInfo.subject_name} > ${skillInfo.domain_name} > ${skillInfo.skill_name || data.skillId}`
+          : `${subject} > ${data.skillId}`,
+        tags: ['تحصيلي', 'مخصص'],
+        explanation: data.explain || '',
+        why_correct: '',
+        why_wrong: {},
+        secondary_skill_tags: skillInfo.secondary_tags || skillInfo.bloom_default || [],
+        domain_name: skillInfo.domain_name || '',
+        svg_drawing: null,
+        image_url: null,
+        is_seed: false,
+        is_custom: true
+      });
+    });
+
+    return { items, errors };
+  }
+
+  function parseOwnerImport() {
+    const text = document.getElementById('owner-import-text').value;
+    const errorsDiv = document.getElementById('owner-import-errors');
+    const previewDiv = document.getElementById('owner-import-preview');
+    const addBtn = document.getElementById('btn-add-to-bank');
+
+    if (!text.trim()) {
+      errorsDiv.innerHTML = 'أدخل نص الأسئلة أولاً';
+      previewDiv.innerHTML = '';
+      addBtn.disabled = true;
+      parsedOwnerQuestions = [];
+      return;
+    }
+
+    const { items, errors } = parseOwnerTextQuestions(text);
+    parsedOwnerQuestions = items;
+
+    if (errors.length > 0) {
+      errorsDiv.innerHTML = errors.map(e => `<div>${e}</div>`).join('');
+    } else {
+      errorsDiv.innerHTML = '';
+    }
+
+    if (items.length > 0) {
+      addBtn.disabled = false;
+      previewDiv.innerHTML = `
+        <div style="background: var(--gray-100); padding: 1rem; border-radius: 8px;">
+          <h4 style="margin-bottom: 0.75rem; color: var(--success);">تم تحويل ${items.length} سؤال بنجاح</h4>
+          ${items.slice(0, 3).map((q, i) => `
+            <div style="padding: 0.75rem; background: white; border-radius: 6px; margin-bottom: 0.5rem; border-right: 3px solid var(--primary);">
+              <strong>${i + 1}. ${q.question_text.slice(0, 80)}${q.question_text.length > 80 ? '...' : ''}</strong>
+              <div style="font-size: 0.85rem; color: var(--gray-500); margin-top: 0.5rem;">
+                <span class="badge badge-blue">${q.subject}</span>
+                <span class="badge badge-purple">${q.bloom_level}</span>
+                <span class="badge badge-gray">${q.skill_id}</span>
+              </div>
+            </div>
+          `).join('')}
+          ${items.length > 3 ? `<p style="color: var(--gray-500); font-size: 0.85rem;">... و ${items.length - 3} أسئلة أخرى</p>` : ''}
+        </div>
+      `;
+    } else {
+      addBtn.disabled = true;
+      previewDiv.innerHTML = '';
+    }
+  }
+
+  function addParsedToBank() {
+    if (parsedOwnerQuestions.length === 0) return;
+
+    let customQuestions = [];
+    try {
+      const stored = localStorage.getItem('MUBDEA_TAHSILI_CUSTOM_QUESTIONS');
+      if (stored) customQuestions = JSON.parse(stored);
+    } catch (e) {}
+
+    customQuestions = customQuestions.concat(parsedOwnerQuestions);
+    localStorage.setItem('MUBDEA_TAHSILI_CUSTOM_QUESTIONS', JSON.stringify(customQuestions));
+
+    State.questions = State.questions.concat(parsedOwnerQuestions);
+    updateQuestionBank();
+
+    alert(`تمت إضافة ${parsedOwnerQuestions.length} سؤال إلى البنك`);
+    closeOwnerImportModal();
+    parsedOwnerQuestions = [];
+  }
+
+  function loadCustomQuestions() {
+    try {
+      const stored = localStorage.getItem('MUBDEA_TAHSILI_CUSTOM_QUESTIONS');
+      if (stored) {
+        const custom = JSON.parse(stored);
+        if (Array.isArray(custom) && custom.length > 0) {
+          State.questions = State.questions.concat(custom);
+        }
+      }
+    } catch (e) {}
+  }
+
+  function exportCustomQuestions() {
+    let customQuestions = [];
+    try {
+      const stored = localStorage.getItem('MUBDEA_TAHSILI_CUSTOM_QUESTIONS');
+      if (stored) customQuestions = JSON.parse(stored);
+    } catch (e) {}
+
+    if (customQuestions.length === 0) {
+      alert('لا توجد أسئلة مخصصة للتصدير');
+      return;
+    }
+
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    const filename = `mubdea_tahsili_seed_questions_custom_${timestamp}.json`;
+
+    const blob = new Blob([JSON.stringify(customQuestions, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
   window.TahsiliApp = {
     showReview: (index) => {
       if (State.testResults[index]) {
@@ -2038,11 +2264,21 @@
     },
     exportReportAsJSON: exportReportAsJSON,
     generateStudentReport: generateStudentReport,
-    generateClassReportPlaceholder: generateClassReportPlaceholder
+    generateClassReportPlaceholder: generateClassReportPlaceholder,
+    openOwnerImportModal: openOwnerImportModal,
+    closeOwnerImportModal: closeOwnerImportModal,
+    parseOwnerImport: parseOwnerImport,
+    addParsedToBank: addParsedToBank,
+    exportCustomQuestions: exportCustomQuestions
   };
 
   document.addEventListener('DOMContentLoaded', () => {
     loadData();
     initEventListeners();
+    setTimeout(() => {
+      loadCustomQuestions();
+      checkOwnerMode();
+      updateQuestionBank();
+    }, 500);
   });
 })();
