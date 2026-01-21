@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>اختبارات التحصيلي - منصة مُبدع</title>
+  <meta name="description" content="منصة اختبارات التحصيلي العلمي - تدريب وتقييم شامل للرياضيات والفيزياء والكيمياء والأحياء">
+  <link rel="stylesheet" href="app.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+  <div class="app-container" id="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <div class="sidebar-logo-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          </div>
+          <div class="sidebar-logo-text">
+            <h1>اختبارات التحصيلي</h1>
+            <span>منصة مُبدع التعليمية</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">الاختبارات</div>
+          <div class="nav-item active" data-tab="builder" data-testid="nav-builder">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>بناء الاختبار</span>
+          </div>
+          <div class="nav-item" data-tab="questions" data-testid="nav-questions">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <span>بنك الأسئلة</span>
+          </div>
+          <div class="nav-item" data-tab="skills" data-testid="nav-skills">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+            <span>كتالوج المهارات</span>
+          </div>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">التحليل</div>
+          <div class="nav-item" data-tab="review" data-testid="nav-review">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            <span>التصحيح</span>
+          </div>
+          <div class="nav-item" data-tab="analytics" data-testid="nav-analytics">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>التحليلات</span>
+          </div>
+          <div class="nav-item" data-tab="remedy" data-testid="nav-remedy">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            <span>العلاج</span>
+          </div>
+          <div class="nav-item" data-tab="reports" data-testid="nav-reports">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>التقارير</span>
+          </div>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">النظام</div>
+          <div class="nav-item" data-tab="settings" data-testid="nav-settings">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>الإعدادات</span>
+          </div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p class="sidebar-footer-text">نسخة ٢٠٢٦ - جميع الحقوق محفوظة</p>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="main-header">
+        <div class="header-title">
+          <button class="btn btn-icon btn-secondary" id="menu-toggle" data-testid="button-menu-toggle">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h2 id="page-title">بناء الاختبار</h2>
+          <span class="badge" id="page-badge">التحصيلي العلمي</span>
+        </div>
+        <div class="header-actions">
+          <span id="stats-summary" data-testid="text-stats-summary">الأسئلة: <strong>0</strong></span>
+        </div>
+      </header>
+
+      <div class="main-body">
+        <div class="tab-content active" id="tab-builder">
+          <div class="mode-cards" id="builder-modes">
+            <div class="mode-card" data-mode="simulation" data-testid="card-simulation-mode">
+              <div class="mode-card-icon blue">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <h4>محاكاة الاختبار</h4>
+              <p>اختبار تحصيلي كامل بتوقيت محدد بدون فلاتر</p>
+            </div>
+            <div class="mode-card" data-mode="practice" data-testid="card-practice-mode">
+              <div class="mode-card-icon green">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              </div>
+              <h4>تدريب مخصص</h4>
+              <p>اختر المادة والمهارة ومستوى الصعوبة</p>
+            </div>
+          </div>
+
+          <div class="card hidden" id="practice-config">
+            <div class="card-header">
+              <h3>إعدادات التدريب المخصص</h3>
+              <button class="btn btn-secondary btn-sm" id="back-to-modes" data-testid="button-back-modes">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                رجوع
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="filter-bar">
+                <div class="filter-group">
+                  <label>المادة:</label>
+                  <select id="filter-subject" data-testid="select-filter-subject">
+                    <option value="">جميع المواد</option>
+                    <option value="رياضيات">رياضيات</option>
+                    <option value="فيزياء">فيزياء</option>
+                    <option value="كيمياء">كيمياء</option>
+                    <option value="أحياء">أحياء</option>
+                  </select>
+                </div>
+                <div class="filter-group">
+                  <label>المهارة:</label>
+                  <select id="filter-skill" data-testid="select-filter-skill">
+                    <option value="">جميع المهارات</option>
+                  </select>
+                </div>
+                <div class="filter-group">
+                  <label>الصعوبة:</label>
+                  <select id="filter-difficulty" data-testid="select-filter-difficulty">
+                    <option value="">جميع المستويات</option>
+                    <option value="سهل">سهل</option>
+                    <option value="متوسط">متوسط</option>
+                    <option value="صعب">صعب</option>
+                  </select>
+                </div>
+                <div class="filter-group">
+                  <label>عدد الأسئلة:</label>
+                  <select id="filter-count" data-testid="select-filter-count">
+                    <option value="5">٥ أسئلة</option>
+                    <option value="10" selected>١٠ أسئلة</option>
+                    <option value="15">١٥ سؤال</option>
+                    <option value="20">٢٠ سؤال</option>
+                  </select>
+                </div>
+              </div>
+              <div id="filtered-preview" class="stats-grid">
+                <div class="stat-card">
+                  <div class="stat-icon blue">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                  </div>
+                  <div class="stat-info">
+                    <h4>الأسئلة المتاحة</h4>
+                    <span class="value" id="available-count" data-testid="text-available-count">0</span>
+                  </div>
+                </div>
+              </div>
+              <div style="margin-top: 1.5rem; text-align: center;">
+                <button class="btn btn-primary btn-lg" id="start-practice" data-testid="button-start-practice">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  بدء التدريب
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-questions">
+          <div class="card">
+            <div class="card-header" style="flex-wrap: wrap; gap: 1rem;">
+              <h3>بنك الأسئلة</h3>
+              <div class="filter-bar" style="padding: 0; margin: 0; background: transparent; flex: 1;">
+                <div class="filter-group">
+                  <label>بحث:</label>
+                  <input type="text" id="search-questions" placeholder="ابحث في الأسئلة..." data-testid="input-search-questions" style="width: 200px;">
+                </div>
+                <div class="filter-group">
+                  <label>المادة:</label>
+                  <select id="qb-filter-subject" data-testid="select-qb-subject">
+                    <option value="">الكل</option>
+                    <option value="رياضيات">رياضيات</option>
+                    <option value="فيزياء">فيزياء</option>
+                    <option value="كيمياء">كيمياء</option>
+                    <option value="أحياء">أحياء</option>
+                  </select>
+                </div>
+              </div>
+              <button id="owner-import-btn" class="btn btn-secondary" onclick="window.TahsiliApp.openOwnerImportModal()" style="display: none;" data-testid="button-owner-import">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                أداة المالك: استيراد نص
+              </button>
+            </div>
+            <div class="card-body">
+              <div id="questions-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-skills">
+          <div class="card">
+            <div class="card-header">
+              <h3>كتالوج المهارات</h3>
+              <span class="badge badge-blue" id="skills-count" data-testid="text-skills-count">0 مهارة</span>
+            </div>
+            <div class="card-body">
+              <div id="skills-tree" class="skill-tree"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-review">
+          <div id="review-empty" class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <h4>لا توجد نتائج للمراجعة</h4>
+            <p>أكمل اختبارًا أولاً لعرض التصحيح وعهد السؤال</p>
+          </div>
+          <div id="review-content" class="hidden"></div>
+        </div>
+
+        <div class="tab-content" id="tab-analytics">
+          <div class="stats-grid" style="margin-bottom: 1.5rem;">
+            <div class="stat-card">
+              <div class="stat-icon blue">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+              </div>
+              <div class="stat-info">
+                <h4>إجمالي الاختبارات</h4>
+                <span class="value" id="total-tests" data-testid="text-total-tests">0</span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon green">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="stat-info">
+                <h4>الإجابات الصحيحة</h4>
+                <span class="value" id="total-correct" data-testid="text-total-correct">0</span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon orange">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </div>
+              <div class="stat-info">
+                <h4>متوسط الدرجة</h4>
+                <span class="value" id="avg-score" data-testid="text-avg-score">0%</span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon red">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <div class="stat-info">
+                <h4>الوقت الإجمالي</h4>
+                <span class="value" id="total-time" data-testid="text-total-time">0 د</span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <h3>أداء المواد</h3>
+            </div>
+            <div class="card-body">
+              <div id="subject-performance" class="grid grid-4"></div>
+            </div>
+          </div>
+          
+          <!-- توزيع السنوات والصعوبة -->
+          <div class="card" style="margin-top: 1.5rem;">
+            <div class="card-header">
+              <h3>توزيع السنوات والصعوبة</h3>
+            </div>
+            <div class="card-body">
+              <div class="distribution-grid">
+                <!-- توزيع السنوات -->
+                <div class="distribution-section">
+                  <h4 class="distribution-title">توزيع السنوات (%)</h4>
+                  <div class="distribution-item">
+                    <div class="distribution-label">
+                      <span class="distribution-name">أول ثانوي</span>
+                      <span class="distribution-percent">20%</span>
+                    </div>
+                    <div class="distribution-bar">
+                      <div class="distribution-fill year-1" style="width: 20%;"></div>
+                    </div>
+                  </div>
+                  <div class="distribution-item">
+                    <div class="distribution-label">
+                      <span class="distribution-name">ثاني ثانوي</span>
+                      <span class="distribution-percent">30%</span>
+                    </div>
+                    <div class="distribution-bar">
+                      <div class="distribution-fill year-2" style="width: 30%;"></div>
+                    </div>
+                  </div>
+                  <div class="distribution-item">
+                    <div class="distribution-label">
+                      <span class="distribution-name">ثالث ثانوي</span>
+                      <span class="distribution-percent">50%</span>
+                    </div>
+                    <div class="distribution-bar">
+                      <div class="distribution-fill year-3" style="width: 50%;"></div>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- توزيع الصعوبة -->
+                <div class="distribution-section">
+                  <h4 class="distribution-title">توزيع الصعوبة (%)</h4>
+                  <div class="distribution-item">
+                    <div class="distribution-label">
+                      <span class="difficulty-badge easy">سهل</span>
+                      <span class="distribution-percent">25%</span>
+                    </div>
+                    <div class="distribution-bar">
+                      <div class="distribution-fill diff-easy" style="width: 25%;"></div>
+                    </div>
+                  </div>
+                  <div class="distribution-item">
+                    <div class="distribution-label">
+                      <span class="difficulty-badge medium">متوسط</span>
+                      <span class="distribution-percent">55%</span>
+                    </div>
+                    <div class="distribution-bar">
+                      <div class="distribution-fill diff-medium" style="width: 55%;"></div>
+                    </div>
+                  </div>
+                  <div class="distribution-item">
+                    <div class="distribution-label">
+                      <span class="difficulty-badge hard">صعب</span>
+                      <span class="distribution-percent">20%</span>
+                    </div>
+                    <div class="distribution-bar">
+                      <div class="distribution-fill diff-hard" style="width: 20%;"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- تحليل الدومين -->
+          <div class="card" style="margin-top: 1.5rem;">
+            <div class="card-header">
+              <h3>تحليل أداء الدومين</h3>
+            </div>
+            <div class="card-body">
+              <div id="domain-analytics" data-testid="domain-analytics">
+                <div class="empty-state" style="padding: 2rem;">
+                  <p style="color: var(--gray-500);">أكمل اختبارات لعرض تحليل الدومين</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- تحليل مستويات بلوم -->
+          <div class="card" style="margin-top: 1.5rem;">
+            <div class="card-header">
+              <h3>تحليل حسب مستويات بلوم</h3>
+            </div>
+            <div class="card-body">
+              <div id="bloom-analytics" data-testid="bloom-analytics">
+                <div class="empty-state" style="padding: 2rem;">
+                  <p style="color: var(--gray-500);">أكمل اختبارات لعرض تحليل مستويات بلوم</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- تحليل المهارات الثانوية -->
+          <div class="card" style="margin-top: 1.5rem;">
+            <div class="card-header">
+              <h3>تحليل حسب المهارات الثانوية (Secondary Tags)</h3>
+            </div>
+            <div class="card-body">
+              <div id="secondary-tag-analytics" data-testid="secondary-tag-analytics">
+                <div class="empty-state" style="padding: 2rem;">
+                  <p style="color: var(--gray-500);">أكمل اختبارات لعرض تحليل المهارات الثانوية</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-remedy">
+          <!-- Sub-Tabs Navigation -->
+          <div class="sub-tabs-nav" data-testid="remedy-sub-tabs">
+            <button class="sub-tab-btn active" data-subtab="weak-skills" data-testid="btn-subtab-weak-skills">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              <span>المهارات الضعيفة</span>
+            </button>
+            <button class="sub-tab-btn" data-subtab="progress-tracking" data-testid="btn-subtab-progress">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 6l-9.5 9.5-5-5L1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              <span>تتبع التقدم</span>
+            </button>
+            <button class="sub-tab-btn" data-subtab="weekly-plan" data-testid="btn-subtab-weekly">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>الخطة الأسبوعية</span>
+            </button>
+            <button class="sub-tab-btn" data-subtab="suggested-activities" data-testid="btn-subtab-activities">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span>الأنشطة المقترحة</span>
+            </button>
+            <button class="sub-tab-btn" data-subtab="adaptive-decisions" data-testid="btn-subtab-adaptive">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span>القرارات التكيفية</span>
+            </button>
+          </div>
+
+          <!-- Sub-Tab: المهارات الضعيفة -->
+          <div class="sub-tab-content active" id="subtab-weak-skills">
+            <div class="card">
+              <div class="card-header">
+                <h3>المهارات التي تحتاج تعزيز</h3>
+              </div>
+              <div class="card-body">
+                <div id="remedy-list">
+                  <div class="empty-state">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    <h4>لا توجد مهارات ضعيفة</h4>
+                    <p>أكمل اختبارات لتحديد المهارات التي تحتاج تعزيز</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-Tab: تتبع التقدم -->
+          <div class="sub-tab-content" id="subtab-progress-tracking">
+            <div class="card">
+              <div class="card-header">
+                <h3>تتبع التقدم</h3>
+              </div>
+              <div class="card-body">
+                <div id="progress-tracking-content">
+                  <div class="empty-state">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M23 6l-9.5 9.5-5-5L1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                    <h4>لا توجد بيانات تقدم</h4>
+                    <p>أكمل اختبارات متعددة لتتبع تقدمك</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-Tab: الخطة الأسبوعية -->
+          <div class="sub-tab-content" id="subtab-weekly-plan">
+            <div class="card">
+              <div class="card-header">
+                <h3>الخطة الأسبوعية</h3>
+              </div>
+              <div class="card-body">
+                <div id="weekly-plan-content">
+                  <div class="empty-state">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <h4>لا توجد خطة أسبوعية</h4>
+                    <p>سيتم إنشاء خطة بناءً على المهارات الضعيفة</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-Tab: الأنشطة المقترحة -->
+          <div class="sub-tab-content" id="subtab-suggested-activities">
+            <div class="card">
+              <div class="card-header">
+                <h3>الأنشطة المقترحة</h3>
+              </div>
+              <div class="card-body">
+                <div id="suggested-activities-content">
+                  <div class="empty-state">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <h4>لا توجد أنشطة مقترحة</h4>
+                    <p>ستظهر الأنشطة بناءً على نقاط الضعف</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-Tab: القرارات التكيفية -->
+          <div class="sub-tab-content" id="subtab-adaptive-decisions">
+            <div class="card">
+              <div class="card-header">
+                <h3>القرارات التكيفية</h3>
+              </div>
+              <div class="card-body">
+                <div id="adaptive-decisions-content">
+                  <div class="empty-state">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    <h4>لا توجد قرارات تكيفية</h4>
+                    <p>سيتم اقتراح قرارات بناءً على أدائك</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-reports">
+          <div class="card">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+              <h3>سجل الاختبارات</h3>
+              <button class="btn btn-primary" onclick="window.TahsiliApp.exportReportAsJSON()" data-testid="button-export-json">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                تصدير JSON
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="table-container">
+                <table id="reports-table" data-testid="table-reports">
+                  <thead>
+                    <tr>
+                      <th>التاريخ</th>
+                      <th>النوع</th>
+                      <th>الأسئلة</th>
+                      <th>الصحيحة</th>
+                      <th>الدرجة</th>
+                      <th>الوقت</th>
+                      <th>إجراءات</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reports-body"></tbody>
+                </table>
+              </div>
+              <div id="reports-empty" class="empty-state hidden">
+                <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <h4>لا توجد تقارير</h4>
+                <p>أكمل اختبارات لعرض سجل الأداء</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-settings">
+          <div class="card">
+            <div class="card-header">
+              <h3>إعدادات التطبيق</h3>
+            </div>
+            <div class="card-body">
+              <div class="grid grid-2">
+                <div class="input-group">
+                  <label>وقت الاختبار الافتراضي (دقيقة)</label>
+                  <input type="number" id="setting-time" value="90" min="10" max="180" data-testid="input-setting-time">
+                </div>
+                <div class="input-group">
+                  <label>عدد الأسئلة الافتراضي</label>
+                  <input type="number" id="setting-questions" value="30" min="5" max="100" data-testid="input-setting-questions">
+                </div>
+                <div class="input-group">
+                  <label>عرض الشرح التلقائي</label>
+                  <select id="setting-auto-explain" data-testid="select-setting-explain">
+                    <option value="true">نعم</option>
+                    <option value="false">لا</option>
+                  </select>
+                </div>
+                <div class="input-group">
+                  <label>الوضع الليلي</label>
+                  <select id="setting-dark-mode" data-testid="select-setting-dark">
+                    <option value="false">مغلق</option>
+                    <option value="true">مفعّل</option>
+                  </select>
+                </div>
+              </div>
+              <div style="margin-top: 1.5rem;">
+                <button class="btn btn-primary" id="save-settings" data-testid="button-save-settings">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                  حفظ الإعدادات
+                </button>
+                <button class="btn btn-secondary" id="reset-data" data-testid="button-reset-data" style="margin-right: 0.5rem;">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                  إعادة تعيين البيانات
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-cbt">
+          <div class="cbt-player">
+            <div class="cbt-progress">
+              <div class="cbt-progress-bar">
+                <div class="cbt-progress-fill" id="cbt-progress-fill" style="width: 0%"></div>
+              </div>
+              <div class="cbt-progress-info">
+                <span id="cbt-question-num" data-testid="text-cbt-question-num">السؤال ١ من ١٠</span>
+                <span class="cbt-timer" id="cbt-timer" data-testid="text-cbt-timer">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  00:00
+                </span>
+              </div>
+            </div>
+
+            <div class="card" id="cbt-question-card">
+              <div class="card-body">
+                <div class="question-header">
+                  <div class="question-meta" id="cbt-question-meta"></div>
+                  <button class="btn btn-sm btn-secondary" id="cbt-flag" data-testid="button-cbt-flag">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                    تحديد
+                  </button>
+                </div>
+                <div id="cbt-svg-container" class="svg-diagram hidden"></div>
+                <p class="question-text" id="cbt-question-text"></p>
+                <div class="question-options" id="cbt-options"></div>
+              </div>
+            </div>
+
+            <div class="cbt-navigation">
+              <div class="cbt-question-nav" id="cbt-question-nav"></div>
+              <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center;">
+                <button class="btn btn-secondary" id="cbt-prev" data-testid="button-cbt-prev">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                  السابق
+                </button>
+                <button class="btn btn-primary" id="cbt-next" data-testid="button-cbt-next">
+                  التالي
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 5 5 12 12 19"/></svg>
+                </button>
+                <button class="btn btn-danger" id="cbt-end-test" data-testid="button-cbt-end-test">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
+                  <span id="cbt-end-text">إنهاء التدريب</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">عنوان</h3>
+        <div class="modal-close" id="modal-close" data-testid="button-modal-close">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </div>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay hidden" id="end-test-modal-overlay">
+    <div class="modal end-test-modal">
+      <div class="end-test-warning-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="#eab308" stroke="#854d0e" stroke-width="1.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13" stroke="#854d0e" stroke-width="2"/><circle cx="12" cy="17" r="1" fill="#854d0e"/></svg>
+      </div>
+      <h3 class="end-test-title" id="end-test-modal-title">إنهاء التدريب</h3>
+      <p class="end-test-question">هل أنت متأكد من إنهاء <span id="end-test-type-text">التدريب</span> و إظهار النتيجة؟</p>
+      <p class="end-test-warning" id="end-test-warning">
+        <strong>تحذير:</strong> سيتم اعتبار الأسئلة الغير مجابة إجابات خاطئة، مما سيؤثر على تقييمك النهائي بالسلب
+      </p>
+      <p class="end-test-unanswered hidden" id="end-test-unanswered">
+        عدد الأسئلة غير المجابة: <strong id="unanswered-count">0</strong>
+      </p>
+      <div class="end-test-buttons">
+        <button class="btn btn-success" id="btn-continue-test" data-testid="button-continue-test">استكمال التدريب</button>
+        <button class="btn btn-danger" id="btn-confirm-end" data-testid="button-confirm-end">إنهاء التدريب</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner Import Modal -->
+  <div id="owner-import-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-content" style="max-width: 700px; width: 95%;">
+      <div class="modal-header">
+        <h3>أداة المالك: استيراد أسئلة من نص</h3>
+        <button class="btn btn-secondary" onclick="window.TahsiliApp.closeOwnerImportModal()" data-testid="button-close-import-modal">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="max-height: 60vh; overflow-y: auto;">
+        <div style="margin-bottom: 1rem;">
+          <label style="font-weight: 600; margin-bottom: 0.5rem; display: block;">صيغة الإدخال:</label>
+          <pre style="background: var(--gray-100); padding: 0.75rem; border-radius: 6px; font-size: 0.8rem; direction: ltr; text-align: left; overflow-x: auto;">Q: نص السؤال
+A) الخيار أ
+B) الخيار ب
+C) الخيار ج
+D) الخيار د
+ANS: A
+SKILL_ID: MATH-ALG-SET-01
+BLOOM: فهم
+DIFF: متوسط
+EXPLAIN: شرح مختصر</pre>
+        </div>
+        <textarea id="owner-import-text" rows="12" style="width: 100%; padding: 0.75rem; border: 1px solid var(--gray-300); border-radius: 6px; font-family: inherit; direction: rtl;" placeholder="الصق الأسئلة هنا..." data-testid="textarea-owner-import"></textarea>
+        <div id="owner-import-errors" style="margin-top: 0.75rem; color: var(--danger); font-size: 0.85rem;"></div>
+        <div id="owner-import-preview" style="margin-top: 1rem;"></div>
+      </div>
+      <div class="modal-footer" style="display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: flex-end; padding-top: 1rem; border-top: 1px solid var(--gray-200);">
+        <button class="btn btn-secondary" onclick="window.TahsiliApp.parseOwnerImport()" data-testid="button-parse-import">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          تحويل
+        </button>
+        <button class="btn btn-primary" onclick="window.TahsiliApp.addParsedToBank()" data-testid="button-add-to-bank" disabled id="btn-add-to-bank">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          إضافة للبنك
+        </button>
+        <button class="btn btn-secondary" onclick="window.TahsiliApp.exportCustomQuestions()" data-testid="button-export-custom">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          تحميل JSON
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
