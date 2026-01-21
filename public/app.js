@@ -974,12 +974,16 @@
   }
 
   function submitTest(timeUp = false) {
+    console.log('[DEBUG] submitTest called, timeUp:', timeUp);
     if (timerInterval) {
       clearInterval(timerInterval);
       timerInterval = null;
     }
 
-    if (!State.testSession) return;
+    if (!State.testSession) {
+      console.warn('[DEBUG] submitTest: No testSession!');
+      return;
+    }
 
     const { questions, answers, startTime, mode } = State.testSession;
     const endTime = Date.now();
@@ -1710,9 +1714,12 @@
     const btnConfirmEnd = document.getElementById('btn-confirm-end');
     if (btnConfirmEnd) {
       btnConfirmEnd.addEventListener('click', () => {
+        console.log('[DEBUG] btn-confirm-end clicked');
         hideEndTestModal();
         submitTest();
       });
+    } else {
+      console.warn('[DEBUG] btn-confirm-end NOT FOUND');
     }
 
     const endTestModalOverlay = document.getElementById('end-test-modal-overlay');
