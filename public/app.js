@@ -1794,7 +1794,13 @@
     }
     
     const overlay = document.getElementById('end-test-modal-overlay');
-    if (overlay) overlay.classList.remove('hidden');
+    console.log('[DEBUG] overlay element:', overlay);
+    if (overlay) {
+      overlay.classList.remove('hidden');
+      console.log('[DEBUG] Modal should be visible now');
+    } else {
+      console.error('[DEBUG] end-test-modal-overlay NOT FOUND!');
+    }
   }
 
   function hideEndTestModal() {
