@@ -877,6 +877,12 @@
     const isSimulation = State.testSession.mode === 'simulation';
     const endText = document.getElementById('cbt-end-text');
     if (endText) endText.textContent = isSimulation ? 'إنهاء الاختبار' : 'إنهاء التدريب';
+
+    // Bind end test button (ensure it works after CBT renders)
+    const cbtEndTestBtn = document.getElementById('cbt-end-test');
+    if (cbtEndTestBtn) {
+      cbtEndTestBtn.onclick = showEndTestModal;
+    }
   }
 
   function renderQuestionNav() {
