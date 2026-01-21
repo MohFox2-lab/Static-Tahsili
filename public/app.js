@@ -881,7 +881,14 @@
     // Bind end test button (ensure it works after CBT renders)
     const cbtEndTestBtn = document.getElementById('cbt-end-test');
     if (cbtEndTestBtn) {
-      cbtEndTestBtn.onclick = showEndTestModal;
+      cbtEndTestBtn.onclick = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        console.log('[DEBUG] cbt-end-test clicked via onclick');
+        showEndTestModal();
+      };
+    } else {
+      console.warn('[DEBUG] cbt-end-test button NOT FOUND in renderCBTPlayer');
     }
   }
 
@@ -1751,6 +1758,11 @@
   }
 
   function showEndTestModal() {
+    console.log('[DEBUG] showEndTestModal called');
+    if (!State.testSession) {
+      console.warn('[DEBUG] showEndTestModal: No testSession!');
+      return;
+    }
     const unanswered = State.testSession.questions.filter(q => !State.testSession.answers[q.id]).length;
     const isSimulation = State.testSession.mode === 'simulation';
     const typeText = isSimulation ? 'الاختبار' : 'التدريب';
