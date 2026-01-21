@@ -7,6 +7,7 @@
     skills: { subjects: [], general_scientific_skills: [] },
     testSession: null,
     testResults: [],
+    lockNavigation: false,
     settings: {
       defaultTime: 90,
       defaultQuestions: 30,
@@ -777,12 +778,14 @@
       return;
     }
 
+    State.lockNavigation = false;
     State.testSession = {
       mode: mode,
       questions: questions,
       currentIndex: 0,
       answers: {},
       flagged: new Set(),
+      finished: false,
       startTime: Date.now(),
       timeLimit: mode === 'simulation' ? State.settings.defaultTime * 60 * 1000 : null
     };
@@ -893,6 +896,7 @@
 
     container.querySelectorAll('.cbt-q-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        if (State.testSession?.finished || State.lockNavigation) return;
         State.testSession.currentIndex = parseInt(btn.dataset.index);
         renderCBTPlayer();
       });
@@ -924,12 +928,22 @@
 
   function navigateQuestion(direction) {
     if (!State.testSession) return;
+    if (State.testSession.finished || State.lockNavigation) return;
 
     const newIndex = State.testSession.currentIndex + direction;
     if (newIndex >= 0 && newIndex < State.testSession.questions.length) {
       State.testSession.currentIndex = newIndex;
       renderCBTPlayer();
     }
+  }
+
+  function forceEndTest() {
+    console.log('[DEBUG] forceEndTest called');
+    if (!State.testSession) return;
+    if (State.testSession.finished) return;
+    State.testSession.finished = true;
+    State.lockNavigation = true;
+    submitTest();
   }
 
   let timerInterval = null;
@@ -1716,7 +1730,7 @@
       btnConfirmEnd.addEventListener('click', () => {
         console.log('[DEBUG] btn-confirm-end clicked');
         hideEndTestModal();
-        submitTest();
+        forceEndTest();
       });
     } else {
       console.warn('[DEBUG] btn-confirm-end NOT FOUND');
@@ -2069,12 +2083,14 @@
   }
 
   function startTestWithQuestions(questions, mode, timed, timeLimit) {
+    State.lockNavigation = false;
     State.testSession = {
       mode: mode,
       questions: questions,
       currentIndex: 0,
       answers: new Array(questions.length).fill(null),
       flagged: new Array(questions.length).fill(false),
+      finished: false,
       startTime: Date.now(),
       timed: timed,
       timeLimit: timeLimit,
